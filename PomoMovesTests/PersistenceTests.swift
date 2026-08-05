@@ -1,0 +1,42 @@
+import Testing
+import Foundation
+import SwiftData
+@testable import PomoWorkout
+
+@MainActor
+struct PersistenceTests {
+
+    private func makeInMemoryContext() throws -> ModelContext {
+        let schema = Schema([Exercise.self])
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, configurations: [configuration])
+        return ModelContext(container)
+    }
+
+    @Test func insertAndFetchRoundTrip() throws {
+        let context = try makeInMemoryContext()
+        let exercise = Exercise(title: "Squats", details: "Bodyweight squats")
+        context.insert(exercise)
+        try context.save()
+
+        let fetched = try context.fetch(FetchDescriptor<Exercise>())
+
+        #expect(fetched.count == 1)
+        #expect(fetched.first?.title == "Squats")
+        #expect(fetched.first?.details == "Bodyweight squats")
+    }
+
+    @Test func mutatingLastShownPersistsAcrossFetch() throws {
+        let context = try makeInMemoryContext()
+        let exercise = Exercise(title: "Wall Sit", details: "Hold it")
+        context.insert(exercise)
+        try context.save()
+
+        let now = Date()
+        exercise.lastShown = now
+        try context.save()
+
+        let fetched = try context.fetch(FetchDescriptor<Exercise>())
+        #expect(fetched.first?.lastShown?.timeIntervalSince1970.rounded() == now.timeIntervalSince1970.rounded())
+    }
+}
