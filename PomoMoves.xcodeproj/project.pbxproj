@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		15A95B612FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A95B602FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift */; };
 		15A95B622FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A95B602FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift */; };
-		15A95B6E2FFCA98A00048A06 /* PomoWorkoutWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 15A95B632FFCA98A00048A06 /* PomoWorkoutWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeaderOnCopy, ); }; };
+		15A95B6E2FFCA98A00048A06 /* PomoMovesWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 15A95B632FFCA98A00048A06 /* PomoMovesWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeaderOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,7 +43,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				15A95B6E2FFCA98A00048A06 /* PomoWorkoutWidgetExtension.appex in Embed Foundation Extensions */,
+				15A95B6E2FFCA98A00048A06 /* PomoMovesWidgetExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -51,32 +51,32 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		15A95B1A2FFCA98800048A06 /* PomoWorkout.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PomoWorkout.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		15A95B292FFCA98A00048A06 /* PomoWorkoutTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PomoWorkoutTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		15A95B332FFCA98A00048A06 /* PomoWorkoutUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PomoWorkoutUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		15A95B1A2FFCA98800048A06 /* PomoMoves.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PomoMoves.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		15A95B292FFCA98A00048A06 /* PomoMovesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PomoMovesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		15A95B332FFCA98A00048A06 /* PomoMovesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PomoMovesUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		15A95B602FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomoWorkoutShared/PomoTimerAttributes.swift; sourceTree = "<group>"; };
-		15A95B632FFCA98A00048A06 /* PomoWorkoutWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PomoWorkoutWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		15A95B632FFCA98A00048A06 /* PomoMovesWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PomoMovesWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		15A95B1C2FFCA98800048A06 /* PomoWorkout */ = {
+		15A95B1C2FFCA98800048A06 /* PomoMoves */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PomoWorkout;
+			path = PomoMoves;
 			sourceTree = "<group>";
 		};
-		15A95B502FFCA98A00048A06 /* PomoWorkoutTests */ = {
+		15A95B502FFCA98A00048A06 /* PomoMovesTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PomoWorkoutTests;
+			path = PomoMovesTests;
 			sourceTree = "<group>";
 		};
-		15A95B512FFCA98A00048A06 /* PomoWorkoutUITests */ = {
+		15A95B512FFCA98A00048A06 /* PomoMovesUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PomoWorkoutUITests;
+			path = PomoMovesUITests;
 			sourceTree = "<group>";
 		};
-		15A95B642FFCA98A00048A06 /* PomoWorkoutWidget */ = {
+		15A95B642FFCA98A00048A06 /* PomoMovesWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PomoWorkoutWidget;
+			path = PomoMovesWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -116,10 +116,10 @@
 		15A95B112FFCA98800048A06 = {
 			isa = PBXGroup;
 			children = (
-				15A95B1C2FFCA98800048A06 /* PomoWorkout */,
-				15A95B502FFCA98A00048A06 /* PomoWorkoutTests */,
-				15A95B512FFCA98A00048A06 /* PomoWorkoutUITests */,
-				15A95B642FFCA98A00048A06 /* PomoWorkoutWidget */,
+				15A95B1C2FFCA98800048A06 /* PomoMoves */,
+				15A95B502FFCA98A00048A06 /* PomoMovesTests */,
+				15A95B512FFCA98A00048A06 /* PomoMovesUITests */,
+				15A95B642FFCA98A00048A06 /* PomoMovesWidget */,
 				15A95B602FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift */,
 				15A95B1B2FFCA98800048A06 /* Products */,
 			);
@@ -128,10 +128,10 @@
 		15A95B1B2FFCA98800048A06 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				15A95B1A2FFCA98800048A06 /* PomoWorkout.app */,
-				15A95B292FFCA98A00048A06 /* PomoWorkoutTests.xctest */,
-				15A95B332FFCA98A00048A06 /* PomoWorkoutUITests.xctest */,
-				15A95B632FFCA98A00048A06 /* PomoWorkoutWidgetExtension.appex */,
+				15A95B1A2FFCA98800048A06 /* PomoMoves.app */,
+				15A95B292FFCA98A00048A06 /* PomoMovesTests.xctest */,
+				15A95B332FFCA98A00048A06 /* PomoMovesUITests.xctest */,
+				15A95B632FFCA98A00048A06 /* PomoMovesWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -139,9 +139,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		15A95B192FFCA98800048A06 /* PomoWorkout */ = {
+		15A95B192FFCA98800048A06 /* PomoMoves */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 15A95B3D2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkout" */;
+			buildConfigurationList = 15A95B3D2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMoves" */;
 			buildPhases = (
 				15A95B162FFCA98800048A06 /* Sources */,
 				15A95B172FFCA98800048A06 /* Frameworks */,
@@ -154,18 +154,18 @@
 				15A95B6D2FFCA98A00048A06 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				15A95B1C2FFCA98800048A06 /* PomoWorkout */,
+				15A95B1C2FFCA98800048A06 /* PomoMoves */,
 			);
-			name = PomoWorkout;
+			name = PomoMoves;
 			packageProductDependencies = (
 			);
 			productName = PomoWorkout;
-			productReference = 15A95B1A2FFCA98800048A06 /* PomoWorkout.app */;
+			productReference = 15A95B1A2FFCA98800048A06 /* PomoMoves.app */;
 			productType = "com.apple.product-type.application";
 		};
-		15A95B282FFCA98A00048A06 /* PomoWorkoutTests */ = {
+		15A95B282FFCA98A00048A06 /* PomoMovesTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 15A95B402FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkoutTests" */;
+			buildConfigurationList = 15A95B402FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMovesTests" */;
 			buildPhases = (
 				15A95B252FFCA98A00048A06 /* Sources */,
 				15A95B262FFCA98A00048A06 /* Frameworks */,
@@ -177,18 +177,18 @@
 				15A95B2B2FFCA98A00048A06 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				15A95B502FFCA98A00048A06 /* PomoWorkoutTests */,
+				15A95B502FFCA98A00048A06 /* PomoMovesTests */,
 			);
-			name = PomoWorkoutTests;
+			name = PomoMovesTests;
 			packageProductDependencies = (
 			);
 			productName = PomoWorkoutTests;
-			productReference = 15A95B292FFCA98A00048A06 /* PomoWorkoutTests.xctest */;
+			productReference = 15A95B292FFCA98A00048A06 /* PomoMovesTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		15A95B322FFCA98A00048A06 /* PomoWorkoutUITests */ = {
+		15A95B322FFCA98A00048A06 /* PomoMovesUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 15A95B432FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkoutUITests" */;
+			buildConfigurationList = 15A95B432FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMovesUITests" */;
 			buildPhases = (
 				15A95B2F2FFCA98A00048A06 /* Sources */,
 				15A95B302FFCA98A00048A06 /* Frameworks */,
@@ -200,18 +200,18 @@
 				15A95B352FFCA98A00048A06 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				15A95B512FFCA98A00048A06 /* PomoWorkoutUITests */,
+				15A95B512FFCA98A00048A06 /* PomoMovesUITests */,
 			);
-			name = PomoWorkoutUITests;
+			name = PomoMovesUITests;
 			packageProductDependencies = (
 			);
 			productName = PomoWorkoutUITests;
-			productReference = 15A95B332FFCA98A00048A06 /* PomoWorkoutUITests.xctest */;
+			productReference = 15A95B332FFCA98A00048A06 /* PomoMovesUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		15A95B652FFCA98A00048A06 /* PomoWorkoutWidgetExtension */ = {
+		15A95B652FFCA98A00048A06 /* PomoMovesWidgetExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 15A95B6B2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkoutWidgetExtension" */;
+			buildConfigurationList = 15A95B6B2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMovesWidgetExtension" */;
 			buildPhases = (
 				15A95B682FFCA98A00048A06 /* Sources */,
 				15A95B662FFCA98A00048A06 /* Frameworks */,
@@ -222,13 +222,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				15A95B642FFCA98A00048A06 /* PomoWorkoutWidget */,
+				15A95B642FFCA98A00048A06 /* PomoMovesWidget */,
 			);
-			name = PomoWorkoutWidgetExtension;
+			name = PomoMovesWidgetExtension;
 			packageProductDependencies = (
 			);
 			productName = PomoWorkoutWidgetExtension;
-			productReference = 15A95B632FFCA98A00048A06 /* PomoWorkoutWidgetExtension.appex */;
+			productReference = 15A95B632FFCA98A00048A06 /* PomoMovesWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -258,7 +258,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 15A95B152FFCA98800048A06 /* Build configuration list for PBXProject "PomoWorkout" */;
+			buildConfigurationList = 15A95B152FFCA98800048A06 /* Build configuration list for PBXProject "PomoMoves" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -272,10 +272,10 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				15A95B192FFCA98800048A06 /* PomoWorkout */,
-				15A95B282FFCA98A00048A06 /* PomoWorkoutTests */,
-				15A95B322FFCA98A00048A06 /* PomoWorkoutUITests */,
-				15A95B652FFCA98A00048A06 /* PomoWorkoutWidgetExtension */,
+				15A95B192FFCA98800048A06 /* PomoMoves */,
+				15A95B282FFCA98A00048A06 /* PomoMovesTests */,
+				15A95B322FFCA98A00048A06 /* PomoMovesUITests */,
+				15A95B652FFCA98A00048A06 /* PomoMovesWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -347,17 +347,17 @@
 /* Begin PBXTargetDependency section */
 		15A95B2B2FFCA98A00048A06 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 15A95B192FFCA98800048A06 /* PomoWorkout */;
+			target = 15A95B192FFCA98800048A06 /* PomoMoves */;
 			targetProxy = 15A95B2A2FFCA98A00048A06 /* PBXContainerItemProxy */;
 		};
 		15A95B352FFCA98A00048A06 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 15A95B192FFCA98800048A06 /* PomoWorkout */;
+			target = 15A95B192FFCA98800048A06 /* PomoMoves */;
 			targetProxy = 15A95B342FFCA98A00048A06 /* PBXContainerItemProxy */;
 		};
 		15A95B6D2FFCA98A00048A06 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 15A95B652FFCA98A00048A06 /* PomoWorkoutWidgetExtension */;
+			target = 15A95B652FFCA98A00048A06 /* PomoMovesWidgetExtension */;
 			targetProxy = 15A95B6C2FFCA98A00048A06 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -585,7 +585,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PomoWorkout.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PomoWorkout";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PomoMoves.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PomoMoves";
 			};
 			name = Debug;
 		};
@@ -607,7 +607,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PomoWorkout.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PomoWorkout";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PomoMoves.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PomoMoves";
 			};
 			name = Release;
 		};
@@ -628,7 +628,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = PomoWorkout;
+				TEST_TARGET_NAME = PomoMoves;
 			};
 			name = Debug;
 		};
@@ -649,7 +649,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = PomoWorkout;
+				TEST_TARGET_NAME = PomoMoves;
 			};
 			name = Release;
 		};
@@ -657,12 +657,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 329U3ZU7T6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PomoWorkoutWidgetSupport/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = PomoWorkoutWidget;
+				INFOPLIST_KEY_CFBundleDisplayName = PomoMovesWidget;
 				IPHONEOS_DEPLOYMENT_TARGET = 17;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -670,8 +671,9 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HSY.PomoWorkout.PomoWorkoutWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.HSY.PomoMoves.PomoMovesWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -687,12 +689,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 329U3ZU7T6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PomoWorkoutWidgetSupport/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = PomoWorkoutWidget;
+				INFOPLIST_KEY_CFBundleDisplayName = PomoMovesWidget;
 				IPHONEOS_DEPLOYMENT_TARGET = 17;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -700,8 +703,9 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HSY.PomoWorkout.PomoWorkoutWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.HSY.PomoMoves.PomoMovesWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -715,7 +719,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		15A95B152FFCA98800048A06 /* Build configuration list for PBXProject "PomoWorkout" */ = {
+		15A95B152FFCA98800048A06 /* Build configuration list for PBXProject "PomoMoves" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				15A95B3B2FFCA98A00048A06 /* Debug */,
@@ -724,7 +728,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		15A95B3D2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkout" */ = {
+		15A95B3D2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMoves" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				15A95B3E2FFCA98A00048A06 /* Debug */,
@@ -733,7 +737,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		15A95B402FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkoutTests" */ = {
+		15A95B402FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMovesTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				15A95B412FFCA98A00048A06 /* Debug */,
@@ -742,7 +746,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		15A95B432FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkoutUITests" */ = {
+		15A95B432FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMovesUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				15A95B442FFCA98A00048A06 /* Debug */,
@@ -751,7 +755,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		15A95B6B2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoWorkoutWidgetExtension" */ = {
+		15A95B6B2FFCA98A00048A06 /* Build configuration list for PBXNativeTarget "PomoMovesWidgetExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				15A95B692FFCA98A00048A06 /* Debug */,

@@ -81,6 +81,7 @@ final class AppModel {
         currentExercise = nil
         secondsRemaining = focusDuration
         phaseEndDate = nil
+        cycle = 1
         NotificationScheduler.cancelAll()
         syncLiveActivity()
     }

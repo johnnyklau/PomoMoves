@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import PomoWorkout
+@testable import PomoMoves
 
 @MainActor
 struct AppModelTests {

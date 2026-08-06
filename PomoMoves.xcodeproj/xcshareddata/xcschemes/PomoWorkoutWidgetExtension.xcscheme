@@ -17,9 +17,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "15A95B652FFCA98A00048A06"
-               BuildableName = "PomoWorkoutWidgetExtension.appex"
-               BlueprintName = "PomoWorkoutWidgetExtension"
-               ReferencedContainer = "container:PomoWorkout.xcodeproj">
+               BuildableName = "PomoMovesWidgetExtension.appex"
+               BlueprintName = "PomoMovesWidgetExtension"
+               ReferencedContainer = "container:PomoMoves.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -31,9 +31,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "15A95B192FFCA98800048A06"
-               BuildableName = "PomoWorkout.app"
-               BlueprintName = "PomoWorkout"
-               ReferencedContainer = "container:PomoWorkout.xcodeproj">
+               BuildableName = "PomoMoves.app"
+               BlueprintName = "PomoMoves"
+               ReferencedContainer = "container:PomoMoves.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -64,18 +64,18 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "15A95B652FFCA98A00048A06"
-            BuildableName = "PomoWorkoutWidgetExtension.appex"
-            BlueprintName = "PomoWorkoutWidgetExtension"
-            ReferencedContainer = "container:PomoWorkout.xcodeproj">
+            BuildableName = "PomoMovesWidgetExtension.appex"
+            BlueprintName = "PomoMovesWidgetExtension"
+            ReferencedContainer = "container:PomoMoves.xcodeproj">
          </BuildableReference>
       </RemoteRunnable>
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "15A95B192FFCA98800048A06"
-            BuildableName = "PomoWorkout.app"
-            BlueprintName = "PomoWorkout"
-            ReferencedContainer = "container:PomoWorkout.xcodeproj">
+            BuildableName = "PomoMoves.app"
+            BlueprintName = "PomoMoves"
+            ReferencedContainer = "container:PomoMoves.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <EnvironmentVariables>
@@ -109,9 +109,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "15A95B192FFCA98800048A06"
-            BuildableName = "PomoWorkout.app"
-            BlueprintName = "PomoWorkout"
-            ReferencedContainer = "container:PomoWorkout.xcodeproj">
+            BuildableName = "PomoMoves.app"
+            BlueprintName = "PomoMoves"
+            ReferencedContainer = "container:PomoMoves.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

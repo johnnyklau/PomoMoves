@@ -26,7 +26,7 @@ struct InsightsView: View {
                     .kerning(-1)
                     .padding(.top, 8)
 
-                Text("Do you consider yourself an active person? How often do you go to the gym, play a sport, or walk for 10 kilometers?\n\nThe truth is, even if you do all of this, if you spend the rest of your time sedentary, all of that exercise doesn't erase the health risks of staying inactive. \n\nIf this sounds like you, you're what's called an _active couch potato_.")
+                Text("Do you consider yourself an active person? How often do you go to the gym, play a sport, or walk for 10 kilometers?\n\nThe truth is, even if you do all of this, spending the rest of your time sedentary doesn't erase the health risks of staying inactive. \n\nIf this sounds like you, you're what's called an _active couch potato_.")
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(Theme.text(0.85))
                     .lineSpacing(6)
@@ -43,7 +43,7 @@ struct InsightsView: View {
                     .padding(.vertical, 22)
                 
                 
-                Text("There are many emerging studies about the issues with long periods of sitting down. Really. The scariest thing you own in your home is your chair. \n\nBut it doesn't have to be that way. A quick routine inbetween periods of sitting can restore critical biological functions and refresh your cognitive and emotional state.\n\nThat's why PomoMoves is here. We'll notify you every 25 minutes to get up, and we'll give you a random exercise to do during your 5 minute break. You don't need to do this for the entire 5 minutes, but get off that chair and stay on your feet for the entire time.\n\nYou can adjust the exercises according to your needs, whether you need to remain at your desk or whether you can leave, but the important thing is to break up these long periods of sitting.")
+                Text("There are many emerging studies about the issues with long periods of sitting down. Really. The scariest thing you own in your home is your chair. \n\nBut it doesn't have to be that way. A quick routine inbetween periods of sitting can restore critical biological functions and refresh your cognitive and emotional state.\n\nThat's why PomoMoves is here. We'll notify you every 25 minutes to get up, and we'll give you a random exercise to do during your 5 minute break. You don't need to do the exercise for the entire 5 minutes, but get off that chair and stay on your feet for the entire time.\n\nYou can adjust the exercises according to your needs, whether you need to remain at your desk or whether you can leave, but the important thing is to break up these long periods of sitting.")
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(Theme.text(0.85))
                     .lineSpacing(6)

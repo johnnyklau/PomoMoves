@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftData
-@testable import PomoWorkout
+@testable import PomoMoves
 
 @MainActor
 struct PersistenceTests {

@@ -25,14 +25,14 @@ struct HomeView: View {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.text)
                             .padding(.horizontal, 14)
-                            .frame(height: 34)
+                            .frame(height: 44)
                             .background(Theme.surface, in: Capsule())
                     }
                     Button { showingInsights = true } label: {
                         Image(systemName: "info.circle")
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(Theme.text)
-                            .frame(width: 34, height: 34)
+                            .frame(width: 44, height: 44)
                             .background(Theme.surface, in: Circle())
                     }
                     .accessibilityLabel("Insights")
