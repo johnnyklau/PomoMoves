@@ -1,16 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "512 1.png",
+      "filename" : "PomoApple.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "512.png",
+      "filename" : "PomoApple 1.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "PomoApple 2.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
