@@ -31,8 +31,14 @@ struct LibraryView: View {
                             }
                             .buttonStyle(.plain)
                             .contextMenu {
-                                Button(role: .destructive) { pendingDeletion = ex } label: {
-                                    Label("Delete", systemImage: "trash")
+                                // At least one exercise must always remain —
+                                // the break flow has no fallback UI for an
+                                // empty library (AppModel.reveal(from:context:)
+                                // just silently does nothing).
+                                if exercises.count > 1 {
+                                    Button(role: .destructive) { pendingDeletion = ex } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
                                 }
                             }
                             if index < exercises.count - 1 {
@@ -80,7 +86,7 @@ struct LibraryView: View {
     }
 
     private func delete(_ exercise: Exercise?) {
-        guard let exercise else { return }
+        guard let exercise, exercises.count > 1 else { return }
         if let videoFilename = exercise.videoFilename {
             MediaStore.deleteVideo(filename: videoFilename)
         }

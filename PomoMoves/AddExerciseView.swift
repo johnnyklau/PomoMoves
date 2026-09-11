@@ -25,6 +25,7 @@ struct AddExerciseView: View {
     @State private var cameraPermissionDenied = false
     @State private var isSaving = false
     @State private var previewImage: UIImage?
+    @State private var videoSaveFailed = false
 
     private var canSave: Bool {
         !title.trimmingCharacters(in: .whitespaces).isEmpty
@@ -75,10 +76,24 @@ struct AddExerciseView: View {
                             }
                         }
                         if let previewImage {
-                            Image(uiImage: previewImage)
-                                .resizable().scaledToFill()
+                            // Base shape is sized first, then the image is
+                            // drawn into it via `.overlay` — an image's
+                            // `.scaledToFill()` reports an oversized "ideal"
+                            // width for extreme aspect ratios, and applying
+                            // `.frame`/`.clipShape` directly to the image
+                            // lets that inflated size escape the intended
+                            // box. Overlaying onto an already-sized shape
+                            // keeps the image confined regardless of its
+                            // source aspect ratio (same pattern as `ExerciseMedia`).
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Theme.surfaceDeep)
                                 .frame(height: 160)
                                 .frame(maxWidth: .infinity)
+                                .overlay {
+                                    Image(uiImage: previewImage)
+                                        .resizable()
+                                        .scaledToFill()
+                                }
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
                                 .overlay {
                                     if mediaKind == .video {
@@ -148,6 +163,11 @@ struct AddExerciseView: View {
                     showingCamera = false
                 }
                 .ignoresSafeArea()
+            }
+            .alert("Couldn't save video", isPresented: $videoSaveFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("There was a problem saving this video. Please try again.")
             }
             .alert("Camera unavailable", isPresented: $cameraUnavailable) {
                 Button("OK", role: .cancel) {}
@@ -283,7 +303,15 @@ struct AddExerciseView: View {
                 videoFilename = nil
             case .video:
                 if let sourceURL = pendingVideoSourceURL {
-                    videoFilename = try? MediaStore.saveVideo(from: sourceURL)
+                    do {
+                        videoFilename = try MediaStore.saveVideo(from: sourceURL)
+                    } catch {
+                        // Leave the exercise untouched rather than silently
+                        // dropping the video and saving a mismatched state
+                        // (mediaKind == .video with no backing file).
+                        videoSaveFailed = true
+                        return
+                    }
                 }
             }
         }

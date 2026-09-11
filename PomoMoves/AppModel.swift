@@ -139,9 +139,14 @@ final class AppModel {
     // MARK: Timer
     private func startTimer() {
         stopTimer()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             self?.tick()
         }
+        // `.common` (not the default `.default` run loop mode) so the
+        // countdown keeps ticking while the run loop is in a tracking mode,
+        // e.g. while the user is dragging a scroll view elsewhere on screen.
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     private func stopTimer() {

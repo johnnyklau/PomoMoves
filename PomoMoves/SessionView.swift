@@ -253,33 +253,38 @@ struct RevealView: View {
     private var heroMedia: some View {
         ZStack(alignment: .top) {
             ZStack(alignment: .top) {
-                Group {
-                    if model.currentExercise?.mediaIsVideo == true,
-                        let url = model.currentExercise?.videoURL
-                    {
-                        VideoLoopView(url: url)
-                    } else if let heroImage {
-                        Image(uiImage: heroImage)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        Rectangle()
-                            .fill(Theme.surfaceDeep)
-                            .overlay {
-                                Text("Add a photo/video to be displayed here!")
-                                    .font(
-                                        .system(
-                                            size: 14,
-                                            weight: .semibold,
-                                            design: .monospaced
-                                        )
+                // Base shape is sized first, then media is drawn into it via
+                // `.overlay` — an image's `.scaledToFill()` reports an
+                // oversized "ideal" size for extreme aspect ratios, and with
+                // both dimensions here set to `.infinity`, applying `.frame`
+                // directly to the media would let that inflated size
+                // propagate into the enclosing VStack (same pattern as the
+                // `ExerciseMedia` fix, and the `AddExerciseView` preview fix).
+                Rectangle()
+                    .fill(Theme.surfaceDeep)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay {
+                        if model.currentExercise?.mediaIsVideo == true,
+                            let url = model.currentExercise?.videoURL
+                        {
+                            VideoLoopView(url: url)
+                        } else if let heroImage {
+                            Image(uiImage: heroImage)
+                                .resizable()
+                                .scaledToFill()
+                        } else {
+                            Text("Add a photo/video to be displayed here!")
+                                .font(
+                                    .system(
+                                        size: 14,
+                                        weight: .semibold,
+                                        design: .monospaced
                                     )
-                                    .foregroundStyle(Color(hex: 0xA98FE6))
-                            }
+                                )
+                                .foregroundStyle(Color(hex: 0xA98FE6))
+                        }
                     }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
+                    .clipped()
 
                 LinearGradient(
                     colors: [.black.opacity(0.45), .clear],

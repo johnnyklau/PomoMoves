@@ -10,9 +10,9 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 26) {
             HStack(alignment: .top) {
                 VStack {
-                    Text("POMO · MOVES").eyebrow()
-                        .padding(.top, 20)
-                        .padding(.leading,10)
+//                    Text("POMO · MOVES").eyebrow()
+//                        .padding(.top, 20)
+//                        .padding(.leading,10)
 
                     Image("Logo").resizable().frame(width: 100, height: 100)
                 }
@@ -41,7 +41,7 @@ struct HomeView: View {
             }
             Spacer()
 
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Ready to focus?")
                     .font(.system(size: 42, weight: .bold))
                     .foregroundStyle(Theme.text)
@@ -53,7 +53,7 @@ struct HomeView: View {
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Theme.text(0.68))
                 .frame(maxWidth: 280, alignment: .leading)
-            }
+            }.padding(.bottom, 20)
 
             Button {
                 model.startFocus()

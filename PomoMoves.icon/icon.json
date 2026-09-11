@@ -1,0 +1,54 @@
+{
+  "fill" : {
+    "solid" : "display-p3:0.35294,0.18039,0.77647,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill" : {
+            "linear-gradient" : [
+              "display-p3:1.00000,0.76078,0.29412,1.00000",
+              "srgb:1.00000,0.76078,0.29412,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.5,
+                "y" : 0.2622779351184346
+              },
+              "stop" : {
+                "x" : 0.5,
+                "y" : 0.822500965499485
+              }
+            }
+          },
+          "glass" : false,
+          "hidden" : false,
+          "image-name" : "PomoApple.png",
+          "name" : "PomoApple",
+          "position" : {
+            "scale" : 0.8,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}
