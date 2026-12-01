@@ -134,6 +134,35 @@ struct AppModelTests {
         #expect(model.currentExercise === b)
     }
 
+    @Test func liveActivityGetsEachRunningPhasesRealEndDate() throws {
+        final class RecordingLiveActivity: LiveActivitySyncing {
+            var calls: [(String, Date?)] = []
+            func syncFocus(endDate: Date, isPaused: Bool) { calls.append(("focus", endDate)) }
+            func syncBreak(endDate: Date, isPaused: Bool) { calls.append(("break", endDate)) }
+            func syncReady() { calls.append(("ready", nil)) }
+            func end() { calls.append(("end", nil)) }
+        }
+        let schema = Schema([Exercise.self])
+        let context = ModelContext(try ModelContainer(
+            for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+        ))
+        let exercise = Exercise(title: "A", details: "")
+        context.insert(exercise)
+        let live = RecordingLiveActivity()
+        let model = AppModel(liveActivity: live)
+
+        let focusStart = Date()
+        model.startFocus()
+        model.reveal(from: [exercise], context: context)
+        model.endSession()
+
+        #expect(live.calls.map(\.0) == ["focus", "break", "end"])
+        let focusEnd = try #require(live.calls[0].1)
+        let breakEnd = try #require(live.calls[1].1)
+        #expect(abs(focusEnd.timeIntervalSince(focusStart) - 25 * 60) < 2)
+        #expect(abs(breakEnd.timeIntervalSince(focusStart) - 5 * 60) < 2)
+    }
+
     @Test func weightedPickerReturnsNilForEmptyLibrary() {
         #expect(AppModel.weightedRandomExercise(from: [], excluding: nil) == nil)
     }

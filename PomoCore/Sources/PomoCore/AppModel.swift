@@ -148,10 +148,18 @@ public final class AppModel {
     /// + Dynamic Island Live Activity.
     private func syncLiveActivity() {
         switch phase {
-        case .focus:
-            liveActivity.syncFocus(endDate: phaseEndDate ?? Date(), isPaused: isPaused)
-        case .breakRest:
-            liveActivity.syncBreak(endDate: phaseEndDate ?? Date(), isPaused: isPaused)
+        case .focus, .breakRest:
+            // startFocus() and reveal() set phaseEndDate before entering a
+            // running phase, so it is always present here.
+            guard let end = phaseEndDate else {
+                assertionFailure("\(phase) has no end date")
+                return
+            }
+            if phase == .focus {
+                liveActivity.syncFocus(endDate: end, isPaused: isPaused)
+            } else {
+                liveActivity.syncBreak(endDate: end, isPaused: isPaused)
+            }
         case .ready:
             liveActivity.syncReady()
         case .idle:
