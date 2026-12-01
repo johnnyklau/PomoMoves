@@ -27,6 +27,7 @@ struct AddExerciseView: View {
     @State private var previewImage: UIImage?
     @State private var videoSaveFailed = false
     @State private var exerciseSaveFailed = false
+    @State private var didLoad = false
 
     private var canSave: Bool {
         ExerciseSaver.canSave(title: title)
@@ -135,7 +136,15 @@ struct AddExerciseView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { discardTemporaryFiles(); dismiss() }
+                    Button("Cancel") {
+                        // Clearing the selection makes a still-loading video
+                        // see itself superseded and delete its own temp copy.
+                        pickerItem = nil
+                        discardTemporaryFiles()
+                        dismiss()
+                    }
+                    // A save in flight would otherwise still land after Cancel.
+                    .disabled(isSaving)
                         .foregroundStyle(Theme.text(0.7))
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -294,7 +303,11 @@ struct AddExerciseView: View {
 
     // MARK: Actions
 
+    /// Runs once: `onAppear` can fire again when the camera's full-screen
+    /// cover closes, which would otherwise reset the media just captured.
     private func loadForEditing() {
+        guard !didLoad else { return }
+        didLoad = true
         guard let e = editing else { return }
         title = e.title
         details = e.details

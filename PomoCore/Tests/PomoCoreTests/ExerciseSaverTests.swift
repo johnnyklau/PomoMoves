@@ -53,6 +53,8 @@ struct ExerciseSaverTests {
         #expect(!files.events.contains("deleteVideo:old.mov"))
         #expect(files.events.contains("deleteVideo:imported-1.mov"))
         #expect(existing.videoFilename == "old.mov")
+        // Nothing half-reverted left pending for a later (auto)save to write.
+        #expect(!context.hasChanges)
     }
 
     @Test func successfulSaveRemovesReplacedVideoAndAllTemporaryPicks() async throws {
@@ -105,5 +107,19 @@ struct ExerciseSaverTests {
         #expect(try context.fetchCount(FetchDescriptor<Exercise>()) == 0)
         #expect(!ExerciseSaver.canSave(title: " \n "))
         #expect(ExerciseSaver.canSave(title: " Squats "))
+    }
+
+    @Test func failedSaveOfANewExerciseLeavesNothingBehind() async throws {
+        let context = try makeContext()
+
+        await #expect(throws: ExerciseSaver.SaveError.persistFailed) {
+            try await ExerciseSaver(files: FakeMediaFiles()).save(
+                title: "Lunges", details: "", media: MediaSelection(),
+                editing: nil, into: context, persist: { throw PersistFailed() }
+            )
+        }
+
+        #expect(!context.hasChanges)
+        #expect(try context.fetchCount(FetchDescriptor<Exercise>()) == 0)
     }
 }

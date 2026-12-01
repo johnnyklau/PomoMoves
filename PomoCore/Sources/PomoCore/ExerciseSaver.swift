@@ -68,10 +68,9 @@ public struct ExerciseSaver {
             }
         }
 
-        // SwiftData's rollback() doesn't reliably revert an edited model's
-        // in-memory fields, so restore them by hand if the write fails.
+        // SwiftData's rollback() doesn't revert an edited model's in-memory
+        // fields, so they're restored by hand if the write fails.
         let original = editing.map { ($0.title, $0.details, $0.imageData, $0.videoFilename) }
-        var inserted: Exercise?
 
         if let editing {
             editing.title = title
@@ -79,9 +78,7 @@ public struct ExerciseSaver {
             editing.imageData = imageData
             editing.videoFilename = videoFilename
         } else {
-            let exercise = Exercise(title: title, details: details, imageData: imageData, videoFilename: videoFilename)
-            context.insert(exercise)
-            inserted = exercise
+            context.insert(Exercise(title: title, details: details, imageData: imageData, videoFilename: videoFilename))
         }
 
         do {
@@ -90,7 +87,9 @@ public struct ExerciseSaver {
             if let editing, let original {
                 (editing.title, editing.details, editing.imageData, editing.videoFilename) = original
             }
-            if let inserted { context.delete(inserted) }
+            // Then discard the pending change set (incl. an insert), so no
+            // later autosave writes a half-reverted state.
+            context.rollback()
             if let importedFilename { files.deleteVideo(named: importedFilename) }
             throw SaveError.persistFailed
         }
