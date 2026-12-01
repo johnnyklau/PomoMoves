@@ -504,8 +504,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = PomoMoves;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCameraUsageDescription = "PomoWorkout uses your camera to capture a photo or short demo video for a break exercise.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PomoWorkout accesses your microphone when recording a demo video for a break exercise.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "PomoMoves uses your camera to capture a photo or short demo video for a break exercise.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PomoMoves accesses your microphone when recording a demo video for a break exercise.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -546,8 +546,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = PomoMoves;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCameraUsageDescription = "PomoWorkout uses your camera to capture a photo or short demo video for a break exercise.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PomoWorkout accesses your microphone when recording a demo video for a break exercise.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "PomoMoves uses your camera to capture a photo or short demo video for a break exercise.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PomoMoves accesses your microphone when recording a demo video for a break exercise.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

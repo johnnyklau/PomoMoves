@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcresult
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# Local secrets (signing, App Store Connect API keys)
+*.p8
+*.p12
+*.mobileprovision
+.env
