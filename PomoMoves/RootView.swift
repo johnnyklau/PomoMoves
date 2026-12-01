@@ -1,4 +1,5 @@
 import SwiftUI
+import PomoCore
 import SwiftData
 
 /// Hosts Home (with Exercises/Insights reachable via top-right buttons) and

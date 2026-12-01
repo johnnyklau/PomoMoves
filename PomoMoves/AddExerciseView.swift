@@ -1,4 +1,5 @@
 import SwiftUI
+import PomoCore
 import SwiftData
 import PhotosUI
 import CoreTransferable
@@ -16,9 +17,8 @@ struct AddExerciseView: View {
 
     @State private var title = ""
     @State private var details = ""
-    @State private var mediaKind: MediaKind = .photo
-    @State private var imageData: Data?            // photo, or a video's poster-frame preview
-    @State private var pendingVideoSourceURL: URL?  // freshly captured/picked video awaiting persistence
+    @State private var mediaKind: MediaKind = .photo   // only filters the picker/camera
+    @State private var media = MediaSelection()
     @State private var pickerItem: PhotosPickerItem?
     @State private var showingCamera = false
     @State private var cameraUnavailable = false
@@ -75,7 +75,10 @@ struct AddExerciseView: View {
                                 mediaTileLabel(icon: "arrow.up", text: "Upload")
                             }
                         }
-                        if let previewImage {
+                        // Keyed on `hasMedia`, not on the decoded image: a video
+                        // whose poster frame can't be generated must still be
+                        // visible (and removable) — it will be saved.
+                        if media.hasMedia {
                             // Base shape is sized first, then the image is
                             // drawn into it via `.overlay` — an image's
                             // `.scaledToFill()` reports an oversized "ideal"
@@ -90,13 +93,19 @@ struct AddExerciseView: View {
                                 .frame(height: 160)
                                 .frame(maxWidth: .infinity)
                                 .overlay {
-                                    Image(uiImage: previewImage)
-                                        .resizable()
-                                        .scaledToFill()
+                                    if let previewImage {
+                                        Image(uiImage: previewImage)
+                                            .resizable()
+                                            .scaledToFill()
+                                    } else {
+                                        Image(systemName: media.isVideo ? "video" : "photo")
+                                            .font(.system(size: 30))
+                                            .foregroundStyle(Theme.text(0.5))
+                                    }
                                 }
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
                                 .overlay {
-                                    if mediaKind == .video {
+                                    if media.isVideo, previewImage != nil {
                                         Image(systemName: "play.circle.fill")
                                             .font(.system(size: 40))
                                             .foregroundStyle(.white.opacity(0.85))
@@ -138,13 +147,17 @@ struct AddExerciseView: View {
             .onChange(of: pickerItem) { _, newItem in
                 guard let newItem else { return }
                 Task {
+                    // A slow load must not overwrite a newer pick (e.g. a big
+                    // video still importing after the user chose a photo).
                     switch mediaKind {
                     case .photo:
-                        if let data = try? await newItem.loadTransferable(type: Data.self) {
-                            imageData = data
+                        if let data = try? await newItem.loadTransferable(type: Data.self),
+                           pickerItem == newItem {
+                            media.pickPhoto(data)
                         }
                     case .video:
-                        if let movie = try? await newItem.loadTransferable(type: MovieFile.self) {
+                        if let movie = try? await newItem.loadTransferable(type: MovieFile.self),
+                           pickerItem == newItem {
                             handlePickedVideo(at: movie.url)
                         }
                     }
@@ -153,9 +166,12 @@ struct AddExerciseView: View {
             .fullScreenCover(isPresented: $showingCamera) {
                 CameraCapture(mode: mediaKind == .photo ? .photo : .video) { result in
                     showingCamera = false
+                    pickerItem = nil   // supersedes any library load still in flight
                     switch result {
                     case .image(let image):
-                        imageData = image.jpegData(compressionQuality: 0.85)
+                        if let data = image.jpegData(compressionQuality: 0.85) {
+                            media.pickPhoto(data)
+                        }
                     case .videoURL(let url):
                         handlePickedVideo(at: url)
                     }
@@ -185,12 +201,12 @@ struct AddExerciseView: View {
                 Text("Enable camera access in Settings to take a photo or video for this exercise.")
             }
             .onAppear(perform: loadForEditing)
-            .task(id: imageData) {
+            .task(id: media.imageData) {
                 // Decode off the main actor and cache — otherwise a large
                 // photo gets re-decoded on every keystroke while typing the
                 // title/description, since this view's body re-evaluates
                 // on every @State change.
-                guard let imageData else {
+                guard let imageData = media.imageData else {
                     previewImage = nil
                     return
                 }
@@ -268,22 +284,21 @@ struct AddExerciseView: View {
         guard let e = editing else { return }
         title = e.title
         details = e.details
-        imageData = e.imageData
+        media = MediaSelection(existingImageData: e.imageData, existingVideoFilename: e.videoFilename)
         mediaKind = e.mediaIsVideo ? .video : .photo
     }
 
     private func handlePickedVideo(at url: URL) {
-        pendingVideoSourceURL = url
+        media.pickVideo(at: url)
         Task {
             if let poster = try? await MediaStore.posterFrame(for: url) {
-                imageData = poster
+                media.setPoster(poster, for: url)
             }
         }
     }
 
     private func removeMedia() {
-        imageData = nil
-        pendingVideoSourceURL = nil
+        media.remove()
         pickerItem = nil
     }
 
@@ -291,33 +306,32 @@ struct AddExerciseView: View {
         isSaving = true
         defer { isSaving = false }
 
-        let previousVideoFilename = editing?.videoFilename
-        var videoFilename = previousVideoFilename
+        let decision = media.resolve()
+        var imageData = decision.imageData
+        let videoFilename: String?
 
-        if imageData == nil {
-            // Media was removed entirely — nothing to keep a video for.
+        switch decision.video {
+        case .none:
             videoFilename = nil
-        } else {
-            switch mediaKind {
-            case .photo:
-                videoFilename = nil
-            case .video:
-                if let sourceURL = pendingVideoSourceURL {
-                    do {
-                        videoFilename = try MediaStore.saveVideo(from: sourceURL)
-                    } catch {
-                        // Leave the exercise untouched rather than silently
-                        // dropping the video and saving a mismatched state
-                        // (mediaKind == .video with no backing file).
-                        videoSaveFailed = true
-                        return
-                    }
-                }
+        case .keep(let filename):
+            videoFilename = filename
+        case .importNew(let sourceURL):
+            do {
+                videoFilename = try MediaStore.saveVideo(from: sourceURL)
+            } catch {
+                // Leave the exercise untouched rather than saving it
+                // without the video the user picked.
+                videoSaveFailed = true
+                return
+            }
+            if imageData == nil, let videoFilename {
+                // Save tapped before the async poster frame arrived.
+                imageData = try? await MediaStore.posterFrame(for: MediaStore.url(for: videoFilename))
             }
         }
 
-        if let previousVideoFilename, previousVideoFilename != videoFilename {
-            MediaStore.deleteVideo(filename: previousVideoFilename)
+        if let old = decision.videoFilenameToDelete {
+            MediaStore.deleteVideo(filename: old)
         }
 
         if let editing {

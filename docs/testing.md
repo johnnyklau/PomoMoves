@@ -1,0 +1,36 @@
+# Testing
+
+Two layers. Put each test in the cheapest one that can run it.
+
+| Layer | Where | Runs on | Command | Speed |
+|---|---|---|---|---|
+| **Core** (default) | `PomoCore/Tests/PomoCoreTests` | Mac, `swift test` | `scripts/test.sh` | ~5 s incremental |
+| **iOS-hosted** | `PomoMovesTests` | Simulator, inside the app | `scripts/test.sh ios` | ~40 s build + ~4 s run |
+
+Run `scripts/test.sh all` before committing. UI tests (`PomoMovesUITests`) are not
+part of either loop; run them from Xcode before a release.
+
+## What goes where
+
+- **PomoCore**: session/timer logic (`AppModel`), the exercise picker, `Exercise`
+  (SwiftData), `MediaSelection`, `NotificationScheduler`. No UIKit, ActivityKit or
+  AVFoundation, so it builds and tests on macOS.
+- **App target**: views and the adapters for iOS-only frameworks: `LiveActivityManager`
+  / `ActivityKitLiveActivity`, `UIKitHaptics`, `MediaStore`, `CameraCapture`.
+- **PomoMovesTests**: only code that needs the app sandbox or iOS frameworks
+  (today: `MediaStore` file handling).
+
+## Rules
+
+- **Side effects are injected.** `AppModel(notifications:liveActivity:haptics:randomUnit:)`
+  defaults to inert implementations, so `AppModel()` in a test touches nothing real.
+  The app passes the real adapters in `PomodoroWorkoutApp`. A new system dependency
+  gets a protocol in PomoCore and an adapter in the app.
+- **No statistical tests.** Inject `randomUnit` and assert a specific outcome rather
+  than counting results over many random runs.
+- **Never call `UNUserNotificationCenter.current()` in core tests**: it crashes outside
+  an app bundle. Use `FakeNotificationCenter` or `DisabledNotificationCenter`.
+- **The app skips startup when it's a unit-test host** (`isUnitTestHost` in
+  `PomodoroWorkoutApp`): in-memory store, no UI, no Live Activity cleanup.
+- **`Exercise` must keep the entity name "Exercise".** Shipped stores depend on it;
+  `storeEntityKeepsItsShippedName` guards it.

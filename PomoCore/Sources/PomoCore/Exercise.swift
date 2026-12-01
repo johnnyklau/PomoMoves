@@ -5,18 +5,18 @@ import SwiftData
 /// Media is optional — text-only exercises are allowed. `imageData` doubles
 /// as the still photo, or an auto-generated poster frame when the media is
 /// a video (`videoFilename` set); the video file itself lives in
-/// `Documents/Videos/`, not in the store, via `MediaStore`.
+/// `Documents/Videos/`, not in the store, via the app's `MediaStore`.
 @Model
-final class Exercise {
-    @Attribute(.unique) var id: UUID = UUID()
-    var title: String
-    var details: String
-    @Attribute(.externalStorage) var imageData: Data?
-    var videoFilename: String?
+public final class Exercise {
+    @Attribute(.unique) public var id: UUID = UUID()
+    public var title: String
+    public var details: String
+    @Attribute(.externalStorage) public var imageData: Data?
+    public var videoFilename: String?
     /// When this exercise was last drawn — drives the weighted picker.
-    var lastShown: Date?
+    public var lastShown: Date?
 
-    init(
+    public init(
         title: String,
         details: String,
         imageData: Data? = nil,
@@ -30,16 +30,15 @@ final class Exercise {
         self.lastShown = lastShown
     }
 
-    var hasImage: Bool { imageData != nil }
-    var mediaIsVideo: Bool { videoFilename != nil }
-    var videoURL: URL? { videoFilename.map(MediaStore.url(for:)) }
+    public var hasImage: Bool { imageData != nil }
+    public var mediaIsVideo: Bool { videoFilename != nil }
 }
 
 extension Exercise {
     /// Fresh instances for first-launch seeding. Not a `static let` —
     /// `@Model` instances are reference types, and the same object can't be
     /// inserted into more than one `ModelContext` (previews, tests, app).
-    static func makeSamples() -> [Exercise] {
+    public static func makeSamples() -> [Exercise] {
         [
             Exercise(title: "One-leg Stands", details: "Stay on one leg, then switch."),
             Exercise(title: "Squats",          details: "Bodyweight, feet shoulder-width. Squat down and up, chest tall."),

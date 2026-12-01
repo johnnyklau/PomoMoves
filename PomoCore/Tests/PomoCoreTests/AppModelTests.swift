@@ -1,6 +1,7 @@
 import Testing
 import Foundation
-@testable import PomoMoves
+import SwiftData
+@testable import PomoCore
 
 @MainActor
 struct AppModelTests {
@@ -76,11 +77,61 @@ struct AppModelTests {
         // Equally old, but `a` is the currently-shown exercise, so its
         // weight is damped ×0.1 relative to `b`.
         let picks = (0..<200).compactMap { _ in
-            AppModel.weightedRandomExercise(from: [a, b], excluding: a, now: now)
+            AppModel.weightedRandomExercise(from: [a, b], excluding: a.id, now: now)
         }
         let bCount = picks.filter { $0.title == "B" }.count
 
         #expect(bCount > 150)
+    }
+
+    @Test func nextBreakDampensThePreviousExercise() throws {
+        let schema = Schema([Exercise.self])
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+        )
+        let context = ModelContext(container)
+        // Both shown "just now", so recency alone can't separate them.
+        let a = Exercise(title: "A", details: "", lastShown: Date())
+        let b = Exercise(title: "B", details: "", lastShown: Date())
+        context.insert(a)
+        context.insert(b)
+
+        // Draw 0.2 each time. First break: weights ≈ [1, 1] → 0.4 lands on A.
+        // Second break: A damped ×0.1 → weights ≈ [0.1, 1] → 0.22 lands on B.
+        // (Undamped, the second draw would be 0.4 → A again.)
+        let model = AppModel(randomUnit: { 0.2 })
+        model.startFocus()
+        model.reveal(from: [a, b], context: context)
+        #expect(model.currentExercise === a)
+
+        model.startNextFocus()
+        model.reveal(from: [a, b], context: context)
+        #expect(model.currentExercise === b)
+    }
+
+    @Test func previousExerciseCanBeDeletedBetweenBreaks() throws {
+        let schema = Schema([Exercise.self])
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+        )
+        let context = ModelContext(container)
+        let a = Exercise(title: "A", details: "")
+        let b = Exercise(title: "B", details: "")
+        context.insert(a)
+        context.insert(b)
+
+        let model = AppModel(randomUnit: { 0 })
+        model.startFocus()
+        model.reveal(from: [a], context: context)
+        model.startNextFocus()
+        context.delete(a)
+        try context.save()
+
+        // Must not touch the deleted model while drawing the next one.
+        model.reveal(from: [b], context: context)
+        #expect(model.currentExercise === b)
     }
 
     @Test func weightedPickerReturnsNilForEmptyLibrary() {
