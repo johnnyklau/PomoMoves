@@ -29,7 +29,8 @@ public final class AppModel {
     public var currentExercise: Exercise?
     /// The previous break's exercise — survives `startNextFocus()` (which
     /// clears `currentExercise`) so the next draw can damp an immediate repeat.
-    private var lastPickedExercise: Exercise?
+    /// Only the id is kept, so a model deleted in between is never touched.
+    private var lastPickedID: UUID?
 
     /// Target end time for the running phase — timing is derived from this
     /// rather than a manually-decremented counter, so it stays accurate
@@ -102,7 +103,7 @@ public final class AppModel {
         secondsRemaining = focusDuration
         phaseEndDate = nil
         cycle = 1
-        lastPickedExercise = nil
+        lastPickedID = nil
         notifications.cancelAll()
         syncLiveActivity()
     }
@@ -127,11 +128,11 @@ public final class AppModel {
         // Cancel any still-pending focus notification — this can now fire
         // before focus naturally ends (skip-ahead button during .focus).
         notifications.cancel(.focus)
-        guard let picked = Self.weightedRandomExercise(from: exercises, excluding: lastPickedExercise, random: randomUnit) else { return }
+        guard let picked = Self.weightedRandomExercise(from: exercises, excluding: lastPickedID, random: randomUnit) else { return }
         picked.lastShown = Date()
         try? context.save()
         currentExercise = picked
-        lastPickedExercise = picked
+        lastPickedID = picked.id
 
         phase = .breakRest
         secondsRemaining = breakDuration
@@ -237,7 +238,7 @@ public final class AppModel {
     /// A pure function (no persistence dependency) so it's trivially testable.
     static func weightedRandomExercise(
         from exercises: [Exercise],
-        excluding current: Exercise?,
+        excluding previousID: UUID?,
         now: Date = Date(),
         random: () -> Double = { Double.random(in: 0..<1) }
     ) -> Exercise? {
@@ -251,7 +252,7 @@ public final class AppModel {
             } else {
                 w = 120                            // never shown = strong bias
             }
-            if ex.id == current?.id { w *= 0.1 }   // avoid immediate repeat
+            if ex.id == previousID { w *= 0.1 }   // avoid immediate repeat
             return w
         }
 

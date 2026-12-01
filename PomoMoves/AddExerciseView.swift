@@ -75,7 +75,10 @@ struct AddExerciseView: View {
                                 mediaTileLabel(icon: "arrow.up", text: "Upload")
                             }
                         }
-                        if let previewImage {
+                        // Keyed on `hasMedia`, not on the decoded image: a video
+                        // whose poster frame can't be generated must still be
+                        // visible (and removable) — it will be saved.
+                        if media.hasMedia {
                             // Base shape is sized first, then the image is
                             // drawn into it via `.overlay` — an image's
                             // `.scaledToFill()` reports an oversized "ideal"
@@ -90,13 +93,19 @@ struct AddExerciseView: View {
                                 .frame(height: 160)
                                 .frame(maxWidth: .infinity)
                                 .overlay {
-                                    Image(uiImage: previewImage)
-                                        .resizable()
-                                        .scaledToFill()
+                                    if let previewImage {
+                                        Image(uiImage: previewImage)
+                                            .resizable()
+                                            .scaledToFill()
+                                    } else {
+                                        Image(systemName: media.isVideo ? "video" : "photo")
+                                            .font(.system(size: 30))
+                                            .foregroundStyle(Theme.text(0.5))
+                                    }
                                 }
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
                                 .overlay {
-                                    if media.isVideo {
+                                    if media.isVideo, previewImage != nil {
                                         Image(systemName: "play.circle.fill")
                                             .font(.system(size: 40))
                                             .foregroundStyle(.white.opacity(0.85))
@@ -138,13 +147,17 @@ struct AddExerciseView: View {
             .onChange(of: pickerItem) { _, newItem in
                 guard let newItem else { return }
                 Task {
+                    // A slow load must not overwrite a newer pick (e.g. a big
+                    // video still importing after the user chose a photo).
                     switch mediaKind {
                     case .photo:
-                        if let data = try? await newItem.loadTransferable(type: Data.self) {
+                        if let data = try? await newItem.loadTransferable(type: Data.self),
+                           pickerItem == newItem {
                             media.pickPhoto(data)
                         }
                     case .video:
-                        if let movie = try? await newItem.loadTransferable(type: MovieFile.self) {
+                        if let movie = try? await newItem.loadTransferable(type: MovieFile.self),
+                           pickerItem == newItem {
                             handlePickedVideo(at: movie.url)
                         }
                     }
@@ -153,6 +166,7 @@ struct AddExerciseView: View {
             .fullScreenCover(isPresented: $showingCamera) {
                 CameraCapture(mode: mediaKind == .photo ? .photo : .video) { result in
                     showingCamera = false
+                    pickerItem = nil   // supersedes any library load still in flight
                     switch result {
                     case .image(let image):
                         if let data = image.jpegData(compressionQuality: 0.85) {

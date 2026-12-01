@@ -33,6 +33,6 @@ print(max(devs)[1] if devs else "")' "$name")}
 case $mode in
   core) run_core "$@" ;;
   ios)  run_ios ;;
-  all)  run_core && run_ios ;;
+  all)  run_core "$@" && run_ios ;;
   *)    echo "usage: $0 [core|ios|all]" >&2; exit 2 ;;
 esac

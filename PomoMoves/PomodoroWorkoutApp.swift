@@ -34,7 +34,11 @@ struct PomodoroWorkoutApp: App {
 
     init() {
         if !isUnitTestHost {
+            // Session state isn't persisted, so anything a previous session
+            // left running is orphaned: its Live Activity and any end-of-phase
+            // alert that would otherwise fire into an idle Home screen.
             LiveActivityManager.endLeftoverActivities()
+            NotificationScheduler().cancelAll()
         }
     }
 

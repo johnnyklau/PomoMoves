@@ -92,4 +92,15 @@ struct NotificationSchedulerTests {
         #expect(!center.events.contains("prompt"))
         #expect(center.events.last == "add:break-end")
     }
+
+    @Test func reschedulingClearsTheOldRequestEvenWithoutPermission() async {
+        let center = FakeNotificationCenter(status: .denied)
+        let scheduler = NotificationScheduler(center: center)
+
+        await scheduler.scheduleEnd(.focus, at: Date().addingTimeInterval(60)).value
+
+        // A request queued back when permission was granted must not
+        // survive with its old end time.
+        #expect(center.events == ["remove:focus-end"])
+    }
 }

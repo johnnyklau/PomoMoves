@@ -60,6 +60,9 @@ public final class NotificationScheduler {
     public func scheduleEnd(_ phase: AppModel.Phase, at date: Date) -> Task<Void, Never> {
         guard let id = Self.identifier(for: phase) else { return Task {} }
         let generation = bump(id)
+        // Drop any earlier request now, even if we end up not re-adding one
+        // (e.g. permission since revoked) — it would fire at a stale time.
+        center.removePendingNotificationRequests(withIdentifiers: [id])
 
         return Task {
             guard await isAuthorized(), generations[id] == generation else { return }
@@ -81,7 +84,6 @@ public final class NotificationScheduler {
             // spent a while on the permission prompt.
             let interval = max(1, date.timeIntervalSinceNow)
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
-            center.removePendingNotificationRequests(withIdentifiers: [id])
             try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
         }
     }
