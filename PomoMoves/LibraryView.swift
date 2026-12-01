@@ -1,6 +1,6 @@
-import SwiftUI
 import PomoCore
 import SwiftData
+import SwiftUI
 
 /// The exercise library and its "add exercise" entry point.
 struct LibraryView: View {
@@ -27,7 +27,9 @@ struct LibraryView: View {
 
                     VStack(spacing: 0) {
                         ForEach(Array(exercises.enumerated()), id: \.element.id) { index, ex in
-                            Button { editingExercise = ex } label: {
+                            Button {
+                                editingExercise = ex
+                            } label: {
                                 ExerciseRow(exercise: ex)
                             }
                             .buttonStyle(.plain)
@@ -37,7 +39,9 @@ struct LibraryView: View {
                                 // empty library (AppModel.reveal(from:context:)
                                 // just silently does nothing).
                                 if exercises.count > 1 {
-                                    Button(role: .destructive) { pendingDeletion = ex } label: {
+                                    Button(role: .destructive) {
+                                        pendingDeletion = ex
+                                    } label: {
                                         Label("Delete", systemImage: "trash")
                                     }
                                 }
@@ -57,7 +61,9 @@ struct LibraryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showingAdd = true } label: {
+                    Button {
+                        showingAdd = true
+                    } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(Theme.onGold)

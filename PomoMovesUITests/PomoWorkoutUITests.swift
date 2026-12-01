@@ -62,7 +62,9 @@ final class PomoWorkoutUITests: XCTestCase {
         XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
         closeButton.tap()
 
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "START")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "START")).firstMatch.waitForExistence(
+                timeout: 5))
     }
 
     func testTappingEmptySpaceInRowOpensEditor() throws {

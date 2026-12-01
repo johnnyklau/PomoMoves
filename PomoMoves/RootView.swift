@@ -1,6 +1,6 @@
-import SwiftUI
 import PomoCore
 import SwiftData
+import SwiftUI
 
 /// Hosts Home (with Exercises/Insights reachable via top-right buttons) and
 /// presents the running session as a full-screen cover on top.
@@ -11,10 +11,12 @@ struct RootView: View {
     var body: some View {
         HomeView()
             .tint(Theme.gold)
-            .fullScreenCover(isPresented: Binding(
-                get: { model.isSessionActive },
-                set: { if !$0 { model.endSession() } }
-            )) {
+            .fullScreenCover(
+                isPresented: Binding(
+                    get: { model.isSessionActive },
+                    set: { if !$0 { model.endSession() } }
+                )
+            ) {
                 SessionView()
                     .environment(model)
             }

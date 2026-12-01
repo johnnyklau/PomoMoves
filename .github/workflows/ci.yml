@@ -28,6 +28,8 @@ jobs:
           path: PomoCore/.build
           key: core-${{ runner.os }}-${{ hashFiles('PomoCore/Package.swift', 'PomoCore/Sources/**', 'PomoCore/Tests/**') }}
           restore-keys: core-${{ runner.os }}-
+      - name: Lint (swift-format)
+        run: scripts/test.sh lint
       - name: Test PomoCore
         run: scripts/test.sh core
 

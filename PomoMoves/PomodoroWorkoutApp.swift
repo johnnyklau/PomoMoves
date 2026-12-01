@@ -1,6 +1,6 @@
-import SwiftUI
 import PomoCore
 import SwiftData
+import SwiftUI
 
 /// Unit tests in PomoMovesTests run inside this app as their host. Skip
 /// real startup there — no on-disk store, no seeding, no Live Activity
@@ -20,7 +20,8 @@ struct PomodoroWorkoutApp: App {
     private let container: ModelContainer = {
         let schema = Schema([Exercise.self])
         if isUnitTestHost {
-            return try! ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+            return try! ModelContainer(
+                for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
         }
         do {
             return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
@@ -28,7 +29,8 @@ struct PomodoroWorkoutApp: App {
             // Falling back to an in-memory store trades persistence for not
             // crashing on launch if the on-disk store can't be opened
             // (e.g. an unmigratable schema change in a future update).
-            return try! ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+            return try! ModelContainer(
+                for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
         }
     }()
 
@@ -49,7 +51,7 @@ struct PomodoroWorkoutApp: App {
             } else {
                 RootView()
                     .environment(model)
-                    .preferredColorScheme(.dark)   // keeps the status bar legible on purple
+                    .preferredColorScheme(.dark)  // keeps the status bar legible on purple
                     // The UI uses fixed pixel-based sizing throughout by design;
                     // capping (rather than disabling) Dynamic Type keeps text
                     // legible for accessibility sizes without the hand-tuned

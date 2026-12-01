@@ -1,7 +1,8 @@
-import Testing
 import Foundation
 import SwiftData
+import Testing
 import UserNotifications
+
 @testable import PomoCore
 
 final class RecordingLiveActivity: LiveActivitySyncing {
@@ -26,9 +27,8 @@ final class TestClock {
 
 private func inMemoryContext() throws -> ModelContext {
     let schema = Schema([Exercise.self])
-    return ModelContext(try ModelContainer(
-        for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
-    ))
+    let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+    return ModelContext(try ModelContainer(for: schema, configurations: [config]))
 }
 
 @MainActor

@@ -41,10 +41,12 @@ extension Exercise {
     public static func makeSamples() -> [Exercise] {
         [
             Exercise(title: "One-leg Stands", details: "Stay on one leg, then switch."),
-            Exercise(title: "Squats",          details: "Bodyweight, feet shoulder-width. Squat down and up, chest tall."),
-            Exercise(title: "Wall Sit",        details: "Back flat against the wall, thighs parallel to the floor. Hold and breathe."),
-            Exercise(title: "Step Ups",      details: "Grab a small step and go up & down."),
-            Exercise(title: "Calf Raises",     details: "Rise onto your toes, then lower under control."),
+            Exercise(title: "Squats", details: "Bodyweight, feet shoulder-width. Squat down and up, chest tall."),
+            Exercise(
+                title: "Wall Sit",
+                details: "Back flat against the wall, thighs parallel to the floor. Hold and breathe."),
+            Exercise(title: "Step Ups", details: "Grab a small step and go up & down."),
+            Exercise(title: "Calf Raises", details: "Rise onto your toes, then lower under control."),
         ]
     }
 }

@@ -50,7 +50,7 @@ public final class NotificationScheduler {
 
     private static func identifier(for phase: AppModel.Phase) -> String? {
         switch phase {
-        case .focus:     return "focus-end"
+        case .focus: return "focus-end"
         case .breakRest: return "break-end"
         case .idle, .ready: return nil
         }

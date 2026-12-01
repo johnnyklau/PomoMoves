@@ -11,9 +11,9 @@ public final class AppModel {
 
     // MARK: Session phases
     public enum Phase: Equatable, Sendable {
-        case idle       // on Home, nothing running
-        case focus      // 25:00 counting down
-        case ready      // time's up, waiting for the user to tap "I'm ready"
+        case idle  // on Home, nothing running
+        case focus  // 25:00 counting down
+        case ready  // time's up, waiting for the user to tap "I'm ready"
         case breakRest  // exercise revealed, 5:00 rest counting down (then free rest)
     }
 
@@ -132,7 +132,10 @@ public final class AppModel {
         // Cancel any still-pending focus notification — this can now fire
         // before focus naturally ends (skip-ahead button during .focus).
         notifications.cancel(.focus)
-        guard let picked = Self.weightedRandomExercise(from: exercises, excluding: lastPickedID, now: now(), random: randomUnit) else { return }
+        guard
+            let picked = Self.weightedRandomExercise(
+                from: exercises, excluding: lastPickedID, now: now(), random: randomUnit)
+        else { return }
         picked.lastShown = now()
         try? context.save()
         currentExercise = picked
@@ -246,11 +249,11 @@ public final class AppModel {
             var w: Double
             if let last = ex.lastShown {
                 let hours = max(0, now.timeIntervalSince(last) / 3600)
-                w = 1 + hours                      // older = heavier
+                w = 1 + hours  // older = heavier
             } else {
-                w = 120                            // never shown = strong bias
+                w = 120  // never shown = strong bias
             }
-            if ex.id == previousID { w *= 0.1 }   // avoid immediate repeat
+            if ex.id == previousID { w *= 0.1 }  // avoid immediate repeat
             return w
         }
 

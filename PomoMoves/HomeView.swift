@@ -1,6 +1,6 @@
-import SwiftUI
 import PomoCore
 import SwiftData
+import SwiftUI
 
 struct HomeView: View {
     @Environment(AppModel.self) private var model
@@ -11,9 +11,9 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 26) {
             HStack(alignment: .top) {
                 VStack {
-//                    Text("POMO · MOVES").eyebrow()
-//                        .padding(.top, 20)
-//                        .padding(.leading,10)
+                    // Text("POMO · MOVES").eyebrow()
+                    //     .padding(.top, 20)
+                    //     .padding(.leading,10)
 
                     Image("Logo").resizable().frame(width: 100, height: 100)
                 }
@@ -21,7 +21,9 @@ struct HomeView: View {
                 Spacer()
 
                 HStack(spacing: 10) {
-                    Button { showingLibrary = true } label: {
+                    Button {
+                        showingLibrary = true
+                    } label: {
                         Text("Exercises")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.text)
@@ -29,7 +31,9 @@ struct HomeView: View {
                             .frame(height: 44)
                             .background(Theme.surface, in: Capsule())
                     }
-                    Button { showingInsights = true } label: {
+                    Button {
+                        showingInsights = true
+                    } label: {
                         Image(systemName: "info.circle")
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(Theme.text)
@@ -68,7 +72,7 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity, minHeight: 64)
                 .background(Theme.gold, in: RoundedRectangle(cornerRadius: 18))
             }
-            
+
             Spacer()
             Spacer()
         }

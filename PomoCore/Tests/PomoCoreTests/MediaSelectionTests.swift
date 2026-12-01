@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import PomoCore
 
 struct MediaSelectionTests {
@@ -57,7 +58,7 @@ struct MediaSelectionTests {
 
         selection.pickVideo(at: videoURL)
         selection.pickPhoto(photo)
-        selection.setPoster(poster, for: videoURL)   // async poster arrives late
+        selection.setPoster(poster, for: videoURL)  // async poster arrives late
 
         let decision = selection.resolve()
         #expect(decision.video == .none)

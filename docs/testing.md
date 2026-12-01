@@ -24,6 +24,9 @@ part of either loop; run them from Xcode before a release.
 
 - **Warnings are errors.** `scripts/test.sh` fails on any compiler warning, in PomoCore
   and in the app build, locally and in CI. Fix the cause; don't silence it.
+- **Formatting is checked.** `scripts/test.sh lint` runs `swift format lint --strict` with
+  the repo's `.swift-format`; `all` and CI run it too. Fix findings with
+  `swift format format -i -r` on the same paths.
 - **PomoCore builds in Swift 6 language mode**, so data-race diagnostics are errors there.
   The app targets stay in Swift 5 mode with the same concurrency settings.
 - **Side effects are injected.** `AppModel(notifications:liveActivity:haptics:randomUnit:now:)`

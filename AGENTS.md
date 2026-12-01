@@ -15,5 +15,5 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 ## Testing
 
 Run `scripts/test.sh` (PomoCore via `swift test`, seconds) during red-green loops;
-`scripts/test.sh all` before committing. Compiler warnings fail both. Layering and
-rules: `docs/testing.md`.
+`scripts/test.sh all` before committing; it also runs `scripts/test.sh lint`
+(swift-format). Compiler warnings fail both. Layering and rules: `docs/testing.md`.

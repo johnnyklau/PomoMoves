@@ -1,6 +1,7 @@
-import Testing
 import Foundation
 import SwiftData
+import Testing
+
 @testable import PomoCore
 
 /// Records file operations; import can be made to fail.
@@ -65,7 +66,7 @@ struct ExerciseSaverTests {
 
         let files = FakeMediaFiles()
         var media = MediaSelection(existingImageData: Data([1]), existingVideoFilename: "old.mov")
-        media.pickVideo(at: URL(fileURLWithPath: "/tmp/first.mov"))   // replaced below
+        media.pickVideo(at: URL(fileURLWithPath: "/tmp/first.mov"))  // replaced below
         media.pickVideo(at: URL(fileURLWithPath: "/tmp/second.mov"))
 
         try await ExerciseSaver(files: files).save(

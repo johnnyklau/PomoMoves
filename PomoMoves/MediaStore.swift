@@ -1,6 +1,6 @@
+import AVFoundation
 import Foundation
 import PomoCore
-import AVFoundation
 import UIKit
 
 /// File-based storage for exercise demo videos. Videos are too large to
