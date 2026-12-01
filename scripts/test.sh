@@ -3,12 +3,13 @@
 #   core (default) — PomoCore logic on the Mac via `swift test`. Seconds.
 #   ios            — the thin app-hosted layer (PomoMovesTests) on a simulator.
 #   all            — both; run before committing.
+# Compiler warnings fail the build in both modes.
 set -euo pipefail
 cd "${0:A:h}/.."
 
 mode=${1:-core}; (( $# )) && shift
 
-run_core() { (cd PomoCore && swift test "$@") }
+run_core() { (cd PomoCore && swift test -Xswiftc -warnings-as-errors "$@") }
 
 run_ios() {
   local name=${POMO_SIM:-"iPhone 17 Pro"}
@@ -33,7 +34,7 @@ print(max(pick)[1] if pick else "")' "$name")}
   # POMO_DERIVED_DATA pins the build folder (CI caches it); unset = Xcode's default.
   local dd=(); [[ -n ${POMO_DERIVED_DATA:-} ]] && dd=(-derivedDataPath "$POMO_DERIVED_DATA")
   xcodebuild build-for-testing -scheme PomoMoves -destination "$dest" "${dd[@]}" -quiet \
-    CODE_SIGNING_ALLOWED=NO
+    CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
   xcodebuild test-without-building -scheme PomoMoves -destination "$dest" "${dd[@]}" \
     -only-testing:PomoMovesTests -parallel-testing-enabled NO -quiet
 }

@@ -175,7 +175,8 @@ public final class AppModel {
     private func startTimer() {
         stopTimer()
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            self?.tick()
+            // Scheduled on the main run loop below, so it fires on the main actor.
+            MainActor.assumeIsolated { self?.tick() }
         }
         // `.common` (not the default `.default` run loop mode) so the
         // countdown keeps ticking while the run loop is in a tracking mode,

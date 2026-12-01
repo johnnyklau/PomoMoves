@@ -22,6 +22,10 @@ part of either loop; run them from Xcode before a release.
 
 ## Rules
 
+- **Warnings are errors.** `scripts/test.sh` fails on any compiler warning, in PomoCore
+  and in the app build, locally and in CI. Fix the cause; don't silence it.
+- **PomoCore builds in Swift 6 language mode**, so data-race diagnostics are errors there.
+  The app targets stay in Swift 5 mode with the same concurrency settings.
 - **Side effects are injected.** `AppModel(notifications:liveActivity:haptics:randomUnit:now:)`
   defaults to inert implementations, so `AppModel()` in a test touches nothing real.
   The app passes the real adapters in `PomodoroWorkoutApp`. A new system dependency

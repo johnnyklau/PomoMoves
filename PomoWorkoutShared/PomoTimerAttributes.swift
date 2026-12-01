@@ -5,7 +5,10 @@ import Foundation
 /// targets directly (see project.pbxproj) rather than via the app's
 /// synchronized source folder, since ActivityKit requires the exact same
 /// type on both sides of the Live Activity.
-struct PomoTimerAttributes: ActivityAttributes {
+///
+/// `nonisolated` because both targets default to MainActor isolation, and
+/// ActivityKit uses this conformance off the main actor.
+nonisolated struct PomoTimerAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var endDate: Date
         /// "Focus", "Break", or "Ready" — a plain string so the widget
