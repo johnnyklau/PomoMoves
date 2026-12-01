@@ -41,20 +41,24 @@ public final class AppModel {
     private let liveActivity: LiveActivitySyncing
     private let haptics: HapticsPlaying
     private let randomUnit: () -> Double
+    private let now: () -> Date
 
     /// Every system side effect is injected. The defaults do nothing, so
     /// previews and tests are inert; the app passes the real adapters.
     /// - Parameter randomUnit: a value in `0..<1` driving the exercise draw.
+    /// - Parameter now: the clock every phase end date is measured against.
     public init(
         notifications: NotificationScheduler = NotificationScheduler(center: DisabledNotificationCenter()),
         liveActivity: LiveActivitySyncing = NoLiveActivity(),
         haptics: HapticsPlaying = NoHaptics(),
-        randomUnit: @escaping () -> Double = { Double.random(in: 0..<1) }
+        randomUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+        now: @escaping () -> Date = Date.init
     ) {
         self.notifications = notifications
         self.liveActivity = liveActivity
         self.haptics = haptics
         self.randomUnit = randomUnit
+        self.now = now
     }
 
     // MARK: Derived
@@ -83,7 +87,7 @@ public final class AppModel {
         phase = .focus
         secondsRemaining = focusDuration
         isPaused = false
-        let end = Date().addingTimeInterval(TimeInterval(focusDuration))
+        let end = now().addingTimeInterval(TimeInterval(focusDuration))
         phaseEndDate = end
         startTimer()
         notifications.scheduleEnd(.focus, at: end)
@@ -113,7 +117,7 @@ public final class AppModel {
         if isPaused {
             notifications.cancel(phase)
         } else {
-            let end = Date().addingTimeInterval(TimeInterval(secondsRemaining))
+            let end = now().addingTimeInterval(TimeInterval(secondsRemaining))
             phaseEndDate = end
             notifications.scheduleEnd(phase, at: end)
         }
@@ -128,8 +132,8 @@ public final class AppModel {
         // Cancel any still-pending focus notification — this can now fire
         // before focus naturally ends (skip-ahead button during .focus).
         notifications.cancel(.focus)
-        guard let picked = Self.weightedRandomExercise(from: exercises, excluding: lastPickedID, random: randomUnit) else { return }
-        picked.lastShown = Date()
+        guard let picked = Self.weightedRandomExercise(from: exercises, excluding: lastPickedID, now: now(), random: randomUnit) else { return }
+        picked.lastShown = now()
         try? context.save()
         currentExercise = picked
         lastPickedID = picked.id
@@ -137,7 +141,7 @@ public final class AppModel {
         phase = .breakRest
         secondsRemaining = breakDuration
         isPaused = false
-        let end = Date().addingTimeInterval(TimeInterval(breakDuration))
+        let end = now().addingTimeInterval(TimeInterval(breakDuration))
         phaseEndDate = end
         startTimer()
         notifications.scheduleEnd(.breakRest, at: end)
@@ -186,57 +190,42 @@ public final class AppModel {
     }
 
     private func tick() {
-        guard !isPaused, let end = phaseEndDate else { return }
-
-        secondsRemaining = max(0, Int(end.timeIntervalSinceNow.rounded(.up)))
-
-        if secondsRemaining == 0 {
-            switch phase {
-            case .focus:
-                // Work finished — surface the "ready" alert and wait for the user.
-                stopTimer()
-                phase = .ready
-                notifications.cancel(.focus)
-                haptics.success()
-                syncLiveActivity()
-            case .breakRest:
-                // Rest countdown done — free rest from here; stop ticking.
-                stopTimer()
-                notifications.cancel(.breakRest)
-                haptics.light()
-                syncLiveActivity()
-            default:
-                break
-            }
-        }
+        guard !isPaused else { return }
+        advance(playHaptics: true)
     }
 
     /// Recomputes timing from `phaseEndDate` when the app returns to the
     /// foreground — catches phase transitions that were missed while
     /// backgrounded (the visual `Timer` doesn't fire while suspended).
     public func syncAfterForeground() {
-        guard let end = phaseEndDate, phase == .focus || phase == .breakRest else { return }
-        guard !isPaused else { return }
+        guard phase == .focus || phase == .breakRest, !isPaused else { return }
+        advance(playHaptics: false)
+        if secondsRemaining > 0 { startTimer() }
+    }
 
-        let remaining = Int(end.timeIntervalSinceNow.rounded(.up))
-        if remaining > 0 {
-            secondsRemaining = remaining
-            startTimer()
-        } else {
-            secondsRemaining = 0
-            switch phase {
-            case .focus:
-                stopTimer()
-                phase = .ready
-                notifications.cancel(.focus)
-                syncLiveActivity()
-            case .breakRest:
-                stopTimer()
-                notifications.cancel(.breakRest)
-                syncLiveActivity()
-            default:
-                break
-            }
+    /// Recomputes `secondsRemaining` from `phaseEndDate`. When time has run
+    /// out, focus moves to `.ready` and a break becomes free rest.
+    private func advance(playHaptics: Bool) {
+        guard let end = phaseEndDate else { return }
+        secondsRemaining = max(0, Int(end.timeIntervalSince(now()).rounded(.up)))
+        guard secondsRemaining == 0 else { return }
+
+        switch phase {
+        case .focus:
+            // Work finished — surface the "ready" alert and wait for the user.
+            stopTimer()
+            phase = .ready
+            notifications.cancel(.focus)
+            if playHaptics { haptics.success() }
+            syncLiveActivity()
+        case .breakRest:
+            // Rest countdown done — free rest from here; stop ticking.
+            stopTimer()
+            notifications.cancel(.breakRest)
+            if playHaptics { haptics.light() }
+            syncLiveActivity()
+        case .idle, .ready:
+            break
         }
     }
 

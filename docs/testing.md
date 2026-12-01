@@ -22,10 +22,12 @@ part of either loop; run them from Xcode before a release.
 
 ## Rules
 
-- **Side effects are injected.** `AppModel(notifications:liveActivity:haptics:randomUnit:)`
+- **Side effects are injected.** `AppModel(notifications:liveActivity:haptics:randomUnit:now:)`
   defaults to inert implementations, so `AppModel()` in a test touches nothing real.
   The app passes the real adapters in `PomodoroWorkoutApp`. A new system dependency
   gets a protocol in PomoCore and an adapter in the app.
+- **Time is injected too.** `AppModel` reads the clock only through `now`. Timer tests
+  pass a clock they move by hand, then call `syncAfterForeground()`; they never sleep.
 - **No statistical tests.** Inject `randomUnit` and assert a specific outcome rather
   than counting results over many random runs.
 - **Never call `UNUserNotificationCenter.current()` in core tests**: it crashes outside

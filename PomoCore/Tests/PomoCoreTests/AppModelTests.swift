@@ -1,7 +1,35 @@
 import Testing
 import Foundation
 import SwiftData
+import UserNotifications
 @testable import PomoCore
+
+final class RecordingLiveActivity: LiveActivitySyncing {
+    var calls: [(String, Date?)] = []
+    func syncFocus(endDate: Date, isPaused: Bool) { calls.append(("focus", endDate)) }
+    func syncBreak(endDate: Date, isPaused: Bool) { calls.append(("break", endDate)) }
+    func syncReady() { calls.append(("ready", nil)) }
+    func end() { calls.append(("end", nil)) }
+}
+
+final class RecordingHaptics: HapticsPlaying {
+    var played: [String] = []
+    func success() { played.append("success") }
+    func light() { played.append("light") }
+}
+
+/// A clock the test moves by hand.
+final class TestClock {
+    var now = Date(timeIntervalSinceReferenceDate: 0)
+    func advance(minutes: Double) { now.addTimeInterval(minutes * 60) }
+}
+
+private func inMemoryContext() throws -> ModelContext {
+    let schema = Schema([Exercise.self])
+    return ModelContext(try ModelContainer(
+        for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+    ))
+}
 
 @MainActor
 struct AppModelTests {
@@ -135,17 +163,7 @@ struct AppModelTests {
     }
 
     @Test func liveActivityGetsEachRunningPhasesRealEndDate() throws {
-        final class RecordingLiveActivity: LiveActivitySyncing {
-            var calls: [(String, Date?)] = []
-            func syncFocus(endDate: Date, isPaused: Bool) { calls.append(("focus", endDate)) }
-            func syncBreak(endDate: Date, isPaused: Bool) { calls.append(("break", endDate)) }
-            func syncReady() { calls.append(("ready", nil)) }
-            func end() { calls.append(("end", nil)) }
-        }
-        let schema = Schema([Exercise.self])
-        let context = ModelContext(try ModelContainer(
-            for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
-        ))
+        let context = try inMemoryContext()
         let exercise = Exercise(title: "A", details: "")
         context.insert(exercise)
         let live = RecordingLiveActivity()
@@ -161,6 +179,103 @@ struct AppModelTests {
         let breakEnd = try #require(live.calls[1].1)
         #expect(abs(focusEnd.timeIntervalSince(focusStart) - 25 * 60) < 2)
         #expect(abs(breakEnd.timeIntervalSince(focusStart) - 5 * 60) < 2)
+    }
+
+    // MARK: Catching up after the background
+    // A focus round is 25 minutes and a break 5 minutes.
+
+    @Test func focusThatEndedInTheBackgroundIsReadyOnReturn() {
+        let clock = TestClock()
+        let center = FakeNotificationCenter(status: .denied)
+        let live = RecordingLiveActivity()
+        let haptics = RecordingHaptics()
+        let model = AppModel(
+            notifications: NotificationScheduler(center: center),
+            liveActivity: live,
+            haptics: haptics,
+            now: { clock.now }
+        )
+        model.startFocus()
+        let eventsBefore = center.events.count
+
+        clock.advance(minutes: 30)
+        model.syncAfterForeground()
+
+        #expect(model.phase == .ready)
+        #expect(model.secondsRemaining == 0)
+        #expect(model.timeString == "0:00")
+        #expect(live.calls.last?.0 == "ready")
+        #expect(center.events.dropFirst(eventsBefore).contains("remove:focus-end"))
+        // The user wasn't looking when it ended, so there is nothing to feel.
+        #expect(haptics.played.isEmpty)
+    }
+
+    @Test func focusStillRunningShowsTheTimeLeft() {
+        let clock = TestClock()
+        let model = AppModel(now: { clock.now })
+        model.startFocus()
+
+        clock.advance(minutes: 10)
+        model.syncAfterForeground()
+
+        #expect(model.phase == .focus)
+        #expect(model.secondsRemaining == 15 * 60)
+        #expect(model.timeString == "15:00")
+        #expect(abs(model.progress - 0.4) < 1e-9)
+    }
+
+    @Test func breakThatEndedInTheBackgroundBecomesFreeRest() throws {
+        let clock = TestClock()
+        let center = FakeNotificationCenter(status: .denied)
+        let context = try inMemoryContext()
+        let exercise = Exercise(title: "A", details: "")
+        context.insert(exercise)
+        let model = AppModel(notifications: NotificationScheduler(center: center), now: { clock.now })
+        model.startFocus()
+        model.reveal(from: [exercise], context: context)
+        let eventsBefore = center.events.count
+
+        clock.advance(minutes: 6)
+        model.syncAfterForeground()
+
+        #expect(model.phase == .breakRest)
+        #expect(model.secondsRemaining == 0)
+        #expect(model.progress == 1)
+        #expect(center.events.dropFirst(eventsBefore).contains("remove:break-end"))
+    }
+
+    @Test func pausedFocusIgnoresTimePassingInTheBackground() {
+        let clock = TestClock()
+        let live = RecordingLiveActivity()
+        let model = AppModel(liveActivity: live, now: { clock.now })
+        model.startFocus()
+        clock.advance(minutes: 5)
+        model.syncAfterForeground()
+        model.togglePause()
+        let callsBefore = live.calls.count
+
+        clock.advance(minutes: 60)
+        model.syncAfterForeground()
+
+        #expect(model.phase == .focus)
+        #expect(model.isPaused)
+        #expect(model.secondsRemaining == 20 * 60)
+        #expect(model.timeString == "20:00")
+        #expect(live.calls.count == callsBefore)
+    }
+
+    @Test func revealStampsTheExerciseWithTheInjectedClock() throws {
+        let clock = TestClock()
+        let context = try inMemoryContext()
+        let exercise = Exercise(title: "A", details: "")
+        context.insert(exercise)
+        let model = AppModel(now: { clock.now })
+        clock.advance(minutes: 3)
+
+        model.startFocus()
+        model.reveal(from: [exercise], context: context)
+
+        #expect(exercise.lastShown == clock.now)
     }
 
     @Test func weightedPickerReturnsNilForEmptyLibrary() {
