@@ -8,7 +8,8 @@ Two layers. Put each test in the cheapest one that can run it.
 | **iOS-hosted** | `PomoMovesTests` | Simulator, inside the app | `scripts/test.sh ios` | ~40 s build + ~4 s run |
 
 Run `scripts/test.sh all` before committing. UI tests (`PomoMovesUITests`) are not
-part of either loop; run them from Xcode before a release.
+part of either loop. `scripts/test.sh ui` runs them on a simulator;
+CI runs them after every merge to `main`.
 
 ## What goes where
 
@@ -39,7 +40,14 @@ part of either loop; run them from Xcode before a release.
   than counting results over many random runs.
 - **Never call `UNUserNotificationCenter.current()` in core tests**: it crashes outside
   an app bundle. Use `FakeNotificationCenter` or `DisabledNotificationCenter`.
-- **The app skips startup when it's a unit-test host** (`isUnitTestHost` in
-  `PomodoroWorkoutApp`): in-memory store, no UI, no Live Activity cleanup.
+- **The app has three launch modes** (`LaunchMode` in `PomodoroWorkoutApp`), read
+  once from the process:
+  - `normal`: the on-disk store and the real notifications, Live Activity and haptics.
+  - `unitTestHost` (set by XCTest for `PomoMovesTests`): in-memory store, no UI, no
+    startup cleanup.
+  - `uiTesting` (the `-ui-testing` launch argument; every UI test passes it):
+    in-memory store, so each launch starts from the sample exercises whatever the
+    simulator holds, and `AppModel()`'s inert defaults, so no real notifications or
+    Live Activities are created.
 - **`Exercise` must keep the entity name "Exercise".** Shipped stores depend on it;
   `storeEntityKeepsItsShippedName` guards it.

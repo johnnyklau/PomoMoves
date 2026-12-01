@@ -86,3 +86,28 @@ jobs:
           restore-keys: derived-${{ runner.os }}-${{ hashFiles('PomoMoves.xcodeproj/project.pbxproj', 'PomoCore/Package.swift') }}-
       - name: Build and test on simulator
         run: scripts/test.sh ios
+
+  # UI tests are slow, so they run after a merge to main (pushes only
+  # trigger on main) or on demand, never as a pull request check. They launch
+  # the app with `-ui-testing`, so they start from a fresh in-memory library.
+  ui:
+    name: UI tests (simulator)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      POMO_DERIVED_DATA: ${{ github.workspace }}/.derived-data
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Restore DerivedData cache
+        uses: actions/cache@v4
+        with:
+          path: .derived-data
+          key: derived-${{ runner.os }}-${{ hashFiles('PomoMoves.xcodeproj/project.pbxproj', 'PomoCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: derived-${{ runner.os }}-${{ hashFiles('PomoMoves.xcodeproj/project.pbxproj', 'PomoCore/Package.swift') }}-
+      - name: Run UI tests on simulator
+        run: scripts/test.sh ui

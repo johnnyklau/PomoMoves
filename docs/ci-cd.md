@@ -26,12 +26,13 @@ Compared with web or backend CI, four things make iOS harder:
 ## CI in this repo
 
 `.github/workflows/ci.yml` runs on pushes to `main`, on pull requests, and on demand.
-It has two jobs that run in parallel:
+Two jobs run in parallel on every run, and a third runs after a merge to `main`:
 
 | Job | Runs | Why |
 |---|---|---|
 | `core` | `scripts/test.sh core` → `swift test` on PomoCore | Fast feedback on the logic, with no simulator |
 | `ios` | `scripts/test.sh ios` → builds the app and widget, runs `PomoMovesTests` on a simulator | Proves the real app still compiles and links, and runs the few sandbox-dependent tests |
+| `ui` | `scripts/test.sh ui` → runs `PomoMovesUITests` on a simulator, only on pushes to `main` and manual runs | Drives the real UI end to end without slowing down pull requests |
 
 Things to notice:
 - **No signing in CI.** Simulator builds don't need it, so the script passes
@@ -45,8 +46,9 @@ Things to notice:
 - **Caching.** SwiftPM's `.build` and Xcode's DerivedData are cached between runs.
   Most of the gain is precompiled SDK modules; a fresh checkout still recompiles the
   app's own sources.
-- **UI tests aren't in CI.** XCUITests are the slowest and flakiest layer. Run them
-  from Xcode before a release, or add a nightly job later.
+- **UI tests run after merge, not on pull requests.** XCUITests are the slowest layer,
+  so the `ui` job isn't a PR check. The tests launch the app with `-ui-testing`, which
+  starts from a fresh in-memory library and creates no real notifications.
 
 **`main` is protected**: both CI checks must pass before a PR can merge, and
 force-pushes and branch deletion are blocked. As the repo admin you can still

@@ -2,24 +2,42 @@ import PomoCore
 import SwiftData
 import SwiftUI
 
-/// Unit tests in PomoMovesTests run inside this app as their host. Skip
-/// real startup there — no on-disk store, no seeding, no Live Activity
-/// cleanup, no UI — so hosted test runs launch fast and leave no state.
-/// (UI tests launch the app as a separate process, without this variable.)
-private let isUnitTestHost = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+/// How this process was launched, read once at startup.
+enum LaunchMode {
+    /// A real launch: on-disk store and the real system side effects.
+    case normal
+    /// PomoMovesTests run inside the app. Skip real startup (no on-disk
+    /// store, no seeding, no cleanup, no UI) so hosted runs launch fast.
+    case unitTestHost
+    /// PomoMovesUITests pass `-ui-testing`. The real UI on a fresh in-memory
+    /// library, so tests don't depend on what earlier runs left on the
+    /// simulator, and inert side effects, so no real notifications or Live
+    /// Activities are created.
+    case uiTesting
+
+    static let current: LaunchMode = {
+        let process = ProcessInfo.processInfo
+        if process.environment["XCTestConfigurationFilePath"] != nil { return .unitTestHost }
+        if process.arguments.contains("-ui-testing") { return .uiTesting }
+        return .normal
+    }()
+}
 
 @main
 struct PomodoroWorkoutApp: App {
-    @State private var model = AppModel(
-        notifications: NotificationScheduler(),
-        liveActivity: ActivityKitLiveActivity(),
-        haptics: UIKitHaptics()
-    )
+    @State private var model =
+        LaunchMode.current == .normal
+        ? AppModel(
+            notifications: NotificationScheduler(),
+            liveActivity: ActivityKitLiveActivity(),
+            haptics: UIKitHaptics()
+        )
+        : AppModel()
     @Environment(\.scenePhase) private var scenePhase
 
     private let container: ModelContainer = {
         let schema = Schema([Exercise.self])
-        if isUnitTestHost {
+        if LaunchMode.current != .normal {
             return try! ModelContainer(
                 for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
         }
@@ -35,7 +53,7 @@ struct PomodoroWorkoutApp: App {
     }()
 
     init() {
-        if !isUnitTestHost {
+        if LaunchMode.current == .normal {
             // Session state isn't persisted, so anything a previous session
             // left running is orphaned: its Live Activity and any end-of-phase
             // alert that would otherwise fire into an idle Home screen.
@@ -46,7 +64,7 @@ struct PomodoroWorkoutApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if isUnitTestHost {
+            if LaunchMode.current == .unitTestHost {
                 Color.clear
             } else {
                 RootView()
