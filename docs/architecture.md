@@ -11,6 +11,7 @@ PomoCore/                 Swift package: platform-independent logic, tested with
     AppModel.swift          session state machine, timer, weighted exercise picker
     Exercise.swift          SwiftData @Model + first-launch samples
     MediaSelection.swift    add/edit form's media choice → what to save/delete
+    ExerciseSaver.swift     commits the add/edit form: import, write, then clean up files
     NotificationScheduler.swift  end-of-phase alerts (+ NotificationCenterClient seam)
     SessionEffects.swift    protocols for Live Activity + haptics, with no-op defaults
   Tests/PomoCoreTests/
@@ -21,7 +22,7 @@ PomoMoves/                App target (views + iOS-only adapters)
   HomeView / SessionView / LibraryView / AddExerciseView / InsightsView
   LiveActivityManager.swift ActivityKit adapter (ActivityKitLiveActivity)
   Haptics.swift             UIKit adapter (UIKitHaptics)
-  MediaStore.swift          video files in Documents/Videos, poster frames
+  MediaStore.swift          video files in Documents/Videos, poster frames (MediaStoreFiles adapter)
   CameraCapture.swift       UIImagePickerController bridge
   Theme.swift               purple/gold palette and shared modifiers
 

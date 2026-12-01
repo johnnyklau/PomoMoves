@@ -21,6 +21,9 @@ public nonisolated struct MediaSelection {
     private let existingVideoFilename: String?
     private var keepsExistingVideo: Bool
     public private(set) var pendingVideoURL: URL?
+    /// Every temporary video the user picked, including replaced ones —
+    /// all of them should be deleted once the form is saved or cancelled.
+    public private(set) var temporaryFiles: [URL] = []
     /// Shown in the preview: a photo, or a video's poster frame.
     public private(set) var imageData: Data?
 
@@ -35,6 +38,7 @@ public nonisolated struct MediaSelection {
 
     public mutating func pickVideo(at url: URL) {
         pendingVideoURL = url
+        temporaryFiles.append(url)
         keepsExistingVideo = false
         imageData = nil
     }
