@@ -137,7 +137,8 @@ For learning, do **Option B**: each step maps to something you'd otherwise click
 Xcode, so you see the whole pipeline. If you just want hands-off releases, Xcode Cloud
 gets you there fastest. Either way, the release ritual becomes:
 
-1. Bump `MARKETING_VERSION` and merge to `main` with CI green.
+1. Work through [the release checklist](release-checklist.md), bump `MARKETING_VERSION`,
+   and merge to `main` with CI green.
 2. Tag the commit: `git tag v1.0.3 && git push origin v1.0.3`.
 3. The build arrives in TestFlight. Test it, then submit for review in App Store Connect.
 

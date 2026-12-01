@@ -9,7 +9,8 @@ Two layers. Put each test in the cheapest one that can run it.
 
 Run `scripts/test.sh all` before committing. UI tests (`PomoMovesUITests`) are not
 part of either loop. `scripts/test.sh ui` runs them on a simulator;
-CI runs them after every merge to `main`.
+CI runs them after every merge to `main`. Before a release, also work through
+[the release checklist](release-checklist.md) on a device.
 
 ## What goes where
 

@@ -26,7 +26,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: PomoCore/.build
-          key: core-${{ runner.os }}-${{ hashFiles('PomoCore/Package.swift', 'PomoCore/Sources/**', 'PomoCore/Tests/**') }}
+          # scripts/test.sh sets the compiler flags, so a flag change must miss the cache.
+          key: core-${{ runner.os }}-${{ hashFiles('PomoCore/Package.swift', 'PomoCore/Sources/**', 'PomoCore/Tests/**', 'scripts/test.sh') }}
           restore-keys: core-${{ runner.os }}-
       - name: Lint (swift-format)
         run: scripts/test.sh lint
