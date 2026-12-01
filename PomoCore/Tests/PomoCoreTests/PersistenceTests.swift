@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftData
-@testable import PomoMoves
+@testable import PomoCore
 
 @MainActor
 struct PersistenceTests {
@@ -38,5 +38,15 @@ struct PersistenceTests {
 
         let fetched = try context.fetch(FetchDescriptor<Exercise>())
         #expect(fetched.first?.lastShown?.timeIntervalSince1970.rounded() == now.timeIntervalSince1970.rounded())
+    }
+
+    /// Shipped stores (v1.0.x) were created when `Exercise` lived in the app
+    /// module. SwiftData maps rows by entity name, so it must stay
+    /// "Exercise" (not module-qualified) or existing libraries won't load.
+    @Test func storeEntityKeepsItsShippedName() {
+        let schema = Schema([Exercise.self])
+        #expect(schema.entities.map(\.name) == ["Exercise"])
+        #expect(Set(schema.entities.first?.attributes.map(\.name) ?? []) ==
+                ["id", "title", "details", "imageData", "videoFilename", "lastShown"])
     }
 }

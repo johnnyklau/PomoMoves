@@ -1,4 +1,5 @@
 import AVFoundation
+import PomoCore
 import SwiftData
 import SwiftUI
 

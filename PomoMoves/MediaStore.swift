@@ -1,4 +1,5 @@
 import Foundation
+import PomoCore
 import AVFoundation
 import UIKit
 
@@ -52,4 +53,9 @@ nonisolated enum MediaStore {
         }
         return data
     }
+}
+
+extension Exercise {
+    /// Where this exercise's video file lives, if it has one.
+    var videoURL: URL? { videoFilename.map(MediaStore.url(for:)) }
 }

@@ -1,5 +1,6 @@
 import ActivityKit
 import Foundation
+import PomoCore
 
 /// Starts/updates/ends the Lock Screen + Dynamic Island Live Activity that
 /// mirrors the running focus/break countdown — analogous to the system
@@ -21,6 +22,16 @@ enum LiveActivityManager {
         sync(phaseLabel: "Ready", endDate: Date(), isPaused: false)
     }
 
+    /// Session state isn't persisted, so any Activity still alive at launch
+    /// was left behind by a killed session — its frozen countdown would
+    /// otherwise linger on the Lock Screen for hours, and a second Activity
+    /// would appear beside it on the next Start.
+    static func endLeftoverActivities() {
+        for activity in Activity<PomoTimerAttributes>.activities where activity.id != currentActivity?.id {
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
+    }
+
     static func end() {
         guard let activity = currentActivity else { return }
         currentActivity = nil
@@ -38,4 +49,13 @@ enum LiveActivityManager {
             currentActivity = try? Activity.request(attributes: PomoTimerAttributes(), content: content, pushType: nil)
         }
     }
+}
+
+/// `AppModel`'s window onto the Live Activity (it lives in PomoCore, which
+/// can't see ActivityKit).
+struct ActivityKitLiveActivity: LiveActivitySyncing {
+    func syncFocus(endDate: Date, isPaused: Bool) { LiveActivityManager.syncFocus(endDate: endDate, isPaused: isPaused) }
+    func syncBreak(endDate: Date, isPaused: Bool) { LiveActivityManager.syncBreak(endDate: endDate, isPaused: isPaused) }
+    func syncReady() { LiveActivityManager.syncReady() }
+    func end() { LiveActivityManager.end() }
 }

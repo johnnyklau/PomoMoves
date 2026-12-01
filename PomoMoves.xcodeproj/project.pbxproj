@@ -10,6 +10,7 @@
 		15A95B612FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A95B602FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift */; };
 		15A95B622FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A95B602FFCA98A00048A06 /* PomoWorkoutShared/PomoTimerAttributes.swift */; };
 		15A95B6E2FFCA98A00048A06 /* PomoMovesWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 15A95B632FFCA98A00048A06 /* PomoMovesWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeaderOnCopy, ); }; };
+		15A95B922FFCA98A00048A06 /* PomoCore in Frameworks */ = {isa = PBXBuildFile; productRef = 15A95B912FFCA98A00048A06 /* PomoCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -86,6 +87,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				15A95B922FFCA98A00048A06 /* PomoCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -158,6 +160,7 @@
 			);
 			name = PomoMoves;
 			packageProductDependencies = (
+				15A95B912FFCA98A00048A06 /* PomoCore */,
 			);
 			productName = PomoWorkout;
 			productReference = 15A95B1A2FFCA98800048A06 /* PomoMoves.app */;
@@ -267,6 +270,9 @@
 			);
 			mainGroup = 15A95B112FFCA98800048A06;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				15A95B902FFCA98A00048A06 /* XCLocalSwiftPackageReference "PomoCore" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 15A95B1B2FFCA98800048A06 /* Products */;
 			projectDirPath = "";
@@ -765,6 +771,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		15A95B902FFCA98A00048A06 /* XCLocalSwiftPackageReference "PomoCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PomoCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		15A95B912FFCA98A00048A06 /* PomoCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PomoCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 15A95B122FFCA98800048A06 /* Project object */;
 }

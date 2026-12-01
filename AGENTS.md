@@ -11,3 +11,8 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Testing
+
+Run `scripts/test.sh` (PomoCore via `swift test`, seconds) during red-green loops;
+`scripts/test.sh all` before committing. Layering and rules: `docs/testing.md`.

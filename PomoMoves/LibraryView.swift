@@ -1,4 +1,5 @@
 import SwiftUI
+import PomoCore
 import SwiftData
 
 /// The exercise library and its "add exercise" entry point.
