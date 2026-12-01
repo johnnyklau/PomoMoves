@@ -30,9 +30,11 @@ print(max(pick)[1] if pick else "")' "$name")}
   xcrun simctl bootstatus "$udid" -b >/dev/null
   # Simulator builds don't need signing; skipping it lets CI build without
   # your Apple account.
-  xcodebuild build-for-testing -scheme PomoMoves -destination "$dest" -quiet \
+  # POMO_DERIVED_DATA pins the build folder (CI caches it); unset = Xcode's default.
+  local dd=(); [[ -n ${POMO_DERIVED_DATA:-} ]] && dd=(-derivedDataPath "$POMO_DERIVED_DATA")
+  xcodebuild build-for-testing -scheme PomoMoves -destination "$dest" "${dd[@]}" -quiet \
     CODE_SIGNING_ALLOWED=NO
-  xcodebuild test-without-building -scheme PomoMoves -destination "$dest" \
+  xcodebuild test-without-building -scheme PomoMoves -destination "$dest" "${dd[@]}" \
     -only-testing:PomoMovesTests -parallel-testing-enabled NO -quiet
 }
 

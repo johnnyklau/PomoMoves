@@ -39,11 +39,18 @@ Things to notice:
 - **The same script runs locally and in CI.** Whatever passes on your Mac should
   pass in CI. The workflow file stays thin.
 - **`concurrency` cancels outdated runs** when you push again, which saves macOS minutes.
+- **The simulator job only runs when app code changes.** A small `changes` job diffs
+  the push or PR. Docs, README and `AppStoreAssets` changes skip it, and the skipped
+  job still counts as passing for branch protection.
+- **Caching.** SwiftPM's `.build` and Xcode's DerivedData are cached between runs.
+  Most of the gain is precompiled SDK modules; a fresh checkout still recompiles the
+  app's own sources.
 - **UI tests aren't in CI.** XCUITests are the slowest and flakiest layer. Run them
   from Xcode before a release, or add a nightly job later.
 
-Next step worth doing: **protect `main`** (GitHub → Settings → Branches → add a
-rule, and require the `core` and `ios` checks), so nothing merges with red CI.
+**`main` is protected**: both CI checks must pass before a PR can merge, and
+force-pushes and branch deletion are blocked. As the repo admin you can still
+override in an emergency.
 
 ## CD: the modern options
 
@@ -135,8 +142,7 @@ gets you there fastest. Either way, the release ritual becomes:
 ## Release hygiene worth adopting
 
 - **Tag every release** (`v1.0.2`, and so on) so you can always see what shipped.
-- **Keep version numbers honest.** The project currently says `MARKETING_VERSION = 1.0`
-  even though v1.0.2 shipped. Update it before the next release.
+- **Keep version numbers honest.** Bump `MARKETING_VERSION` (now 1.0.2) for each release.
 - **Watch crashes** in Xcode → Organizer → Crashes (free, from TestFlight and App Store users).
 - **Keep secrets out of git.** `.gitignore` already blocks `*.p8`, `*.p12` and
   `*.mobileprovision`.
