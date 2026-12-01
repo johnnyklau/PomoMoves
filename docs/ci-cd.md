@@ -92,7 +92,7 @@ jobs:
   testflight:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
       - run: scripts/test.sh core
       - name: Write API key
