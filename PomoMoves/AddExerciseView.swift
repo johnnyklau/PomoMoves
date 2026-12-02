@@ -26,9 +26,11 @@ struct AddExerciseView: View {
     @State private var isSaving = false
     @State private var previewImage: UIImage?
     @State private var videoSaveFailed = false
+    @State private var exerciseSaveFailed = false
+    @State private var didLoad = false
 
     private var canSave: Bool {
-        !title.trimmingCharacters(in: .whitespaces).isEmpty
+        ExerciseSaver.canSave(title: title)
     }
 
     var body: some View {
@@ -134,7 +136,15 @@ struct AddExerciseView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        // Clearing the selection makes a still-loading video
+                        // see itself superseded and delete its own temp copy.
+                        pickerItem = nil
+                        discardTemporaryFiles()
+                        dismiss()
+                    }
+                    // A save in flight would otherwise still land after Cancel.
+                    .disabled(isSaving)
                         .foregroundStyle(Theme.text(0.7))
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -151,16 +161,21 @@ struct AddExerciseView: View {
                     // video still importing after the user chose a photo).
                     switch mediaKind {
                     case .photo:
-                        if let data = try? await newItem.loadTransferable(type: Data.self),
-                           pickerItem == newItem {
-                            media.pickPhoto(data)
-                        }
+                        let data = try? await newItem.loadTransferable(type: Data.self)
+                        guard pickerItem == newItem else { return }
+                        if let data { media.pickPhoto(data) }
                     case .video:
-                        if let movie = try? await newItem.loadTransferable(type: MovieFile.self),
-                           pickerItem == newItem {
-                            handlePickedVideo(at: movie.url)
+                        let movie = try? await newItem.loadTransferable(type: MovieFile.self)
+                        guard pickerItem == newItem else {
+                            // Superseded: its temporary copy will never be used.
+                            if let movie { try? FileManager.default.removeItem(at: movie.url) }
+                            return
                         }
+                        if let movie { handlePickedVideo(at: movie.url) }
                     }
+                    // Clear the selection so picking the same item again
+                    // still triggers a load.
+                    pickerItem = nil
                 }
             }
             .fullScreenCover(isPresented: $showingCamera) {
@@ -179,6 +194,14 @@ struct AddExerciseView: View {
                     showingCamera = false
                 }
                 .ignoresSafeArea()
+            }
+            // Swiping the sheet away would skip temporary-file cleanup and
+            // silently lose a picked video; require Cancel/Save instead.
+            .interactiveDismissDisabled(!media.temporaryFiles.isEmpty)
+            .alert("Couldn't save exercise", isPresented: $exerciseSaveFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Your changes weren't saved. Please try again.")
             }
             .alert("Couldn't save video", isPresented: $videoSaveFailed) {
                 Button("OK", role: .cancel) {}
@@ -280,7 +303,11 @@ struct AddExerciseView: View {
 
     // MARK: Actions
 
+    /// Runs once: `onAppear` can fire again when the camera's full-screen
+    /// cover closes, which would otherwise reset the media just captured.
     private func loadForEditing() {
+        guard !didLoad else { return }
+        didLoad = true
         guard let e = editing else { return }
         title = e.title
         details = e.details
@@ -306,46 +333,22 @@ struct AddExerciseView: View {
         isSaving = true
         defer { isSaving = false }
 
-        let decision = media.resolve()
-        var imageData = decision.imageData
-        let videoFilename: String?
-
-        switch decision.video {
-        case .none:
-            videoFilename = nil
-        case .keep(let filename):
-            videoFilename = filename
-        case .importNew(let sourceURL):
-            do {
-                videoFilename = try MediaStore.saveVideo(from: sourceURL)
-            } catch {
-                // Leave the exercise untouched rather than saving it
-                // without the video the user picked.
-                videoSaveFailed = true
-                return
-            }
-            if imageData == nil, let videoFilename {
-                // Save tapped before the async poster frame arrived.
-                imageData = try? await MediaStore.posterFrame(for: MediaStore.url(for: videoFilename))
-            }
-        }
-
-        if let old = decision.videoFilenameToDelete {
-            MediaStore.deleteVideo(filename: old)
-        }
-
-        if let editing {
-            editing.title = title
-            editing.details = details
-            editing.imageData = imageData
-            editing.videoFilename = videoFilename
-        } else {
-            context.insert(
-                Exercise(title: title, details: details, imageData: imageData, videoFilename: videoFilename)
+        do {
+            try await ExerciseSaver(files: MediaStoreFiles()).save(
+                title: title, details: details, media: media,
+                editing: editing, into: context
             )
+            dismiss()
+        } catch ExerciseSaver.SaveError.videoImportFailed {
+            videoSaveFailed = true
+        } catch {
+            exerciseSaveFailed = true
         }
-        try? context.save()
-        dismiss()
+    }
+
+    private func discardTemporaryFiles() {
+        let files = MediaStoreFiles()
+        media.temporaryFiles.forEach(files.deleteTemporaryFile(at:))
     }
 }
 

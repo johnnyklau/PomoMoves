@@ -23,8 +23,9 @@ struct RootView: View {
 
     /// Populates the library with sample exercises on first launch only.
     private func seedLibraryIfNeeded() {
-        let count = (try? context.fetchCount(FetchDescriptor<Exercise>())) ?? 0
-        guard count == 0 else { return }
+        // If the store can't be counted, don't guess "empty" — seeding a
+        // library that already has exercises would duplicate the samples.
+        guard let count = try? context.fetchCount(FetchDescriptor<Exercise>()), count == 0 else { return }
         for exercise in Exercise.makeSamples() {
             context.insert(exercise)
         }

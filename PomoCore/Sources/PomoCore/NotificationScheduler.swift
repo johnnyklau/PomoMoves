@@ -73,8 +73,10 @@ public final class NotificationScheduler {
                 content.title = "Time's up"
                 content.body = "Nice work — tap to reveal your break move."
             case .breakRest:
-                content.title = "Break's over"
-                content.body = "Ready for your next focus round?"
+                // The timed rest is over, but free rest continues until the
+                // user starts the next round (matches the Live Activity).
+                content.title = "Rest time's up"
+                content.body = "Start your next focus whenever you're ready."
             case .idle, .ready:
                 return
             }

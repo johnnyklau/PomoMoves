@@ -59,3 +59,13 @@ extension Exercise {
     /// Where this exercise's video file lives, if it has one.
     var videoURL: URL? { videoFilename.map(MediaStore.url(for:)) }
 }
+
+/// `ExerciseSaver`'s view of video storage.
+struct MediaStoreFiles: MediaFiles {
+    func importVideo(from source: URL) throws -> String { try MediaStore.saveVideo(from: source) }
+    func deleteVideo(named filename: String) { MediaStore.deleteVideo(filename: filename) }
+    func posterFrame(forVideoNamed filename: String) async -> Data? {
+        try? await MediaStore.posterFrame(for: MediaStore.url(for: filename))
+    }
+    func deleteTemporaryFile(at url: URL) { try? FileManager.default.removeItem(at: url) }
+}

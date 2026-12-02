@@ -40,7 +40,10 @@ enum LiveActivityManager {
 
     private static func sync(phaseLabel: String, endDate: Date, isPaused: Bool) {
         let state = PomoTimerAttributes.ContentState(endDate: endDate, phaseLabel: phaseLabel, isPaused: isPaused)
-        let content = ActivityContent(state: state, staleDate: nil)
+        // Stale at the end of a running countdown, so the system redraws the
+        // widget then; otherwise it sits on "0:00" until the app next updates.
+        let runningCountdown = !isPaused && phaseLabel != "Ready"
+        let content = ActivityContent(state: state, staleDate: runningCountdown ? endDate : nil)
 
         if let currentActivity {
             Task { await currentActivity.update(content) }

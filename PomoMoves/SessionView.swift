@@ -13,7 +13,11 @@ struct SessionView: View {
             switch model.phase {
             case .focus: FocusView()
             case .ready: ReadyView()
-            case .breakRest: RevealView()
+            case .breakRest:
+                // reveal() sets the exercise before entering the break.
+                if let exercise = model.currentExercise {
+                    RevealView(exercise: exercise)
+                }
             case .idle: Color.clear
             }
         }
@@ -170,6 +174,7 @@ struct ReadyView: View {
 
 struct RevealView: View {
     @Environment(AppModel.self) private var model
+    let exercise: Exercise
     @State private var heroImage: UIImage?
 
     private var isRestOver: Bool { model.secondsRemaining <= 0 }
@@ -185,13 +190,13 @@ struct RevealView: View {
                 Text("YOUR BREAK MOVE").eyebrow()
                     .padding(.top, 22)
 
-                Text(model.currentExercise?.title ?? "—")
+                Text(exercise.title)
                     .font(.system(size: 44, weight: .bold))
                     .foregroundStyle(Theme.text)
                     .kerning(-1)
                     .padding(.top, 10)
 
-                Text(model.currentExercise?.details ?? "")
+                Text(exercise.details)
                     .font(.system(size: 15, weight: .regular))
                     .foregroundStyle(Theme.text(0.72))
                     .lineSpacing(4)
@@ -231,12 +236,12 @@ struct RevealView: View {
             .padding(.horizontal, 30)
         }
         .purpleScreen()
-        .task(id: model.currentExercise?.imageData) {
+        .task(id: exercise.imageData) {
             // Decode off the main actor and cache in @State — this view's
             // body re-evaluates every second (the rest countdown), so
             // decoding inline here would re-decode a large photo 300 times
             // over a 5-minute break.
-            guard let data = model.currentExercise?.imageData else {
+            guard let data = exercise.imageData else {
                 heroImage = nil
                 return
             }
@@ -265,9 +270,7 @@ struct RevealView: View {
                     .fill(Theme.surfaceDeep)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .overlay {
-                        if model.currentExercise?.mediaIsVideo == true,
-                            let url = model.currentExercise?.videoURL
-                        {
+                        if let url = exercise.videoURL {
                             VideoLoopView(url: url)
                         } else if let heroImage {
                             Image(uiImage: heroImage)
@@ -419,9 +422,8 @@ struct VideoLoopView: UIViewRepresentable {
 }
 #Preview("Reveal") {
     let m = AppModel()
-    m.currentExercise = Exercise.makeSamples()[1]
     m.secondsRemaining = 292
-    return RevealView()
+    return RevealView(exercise: Exercise.makeSamples()[1])
         .environment(m)
         .modelContainer(for: Exercise.self, inMemory: true)
 }

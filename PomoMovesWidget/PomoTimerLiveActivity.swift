@@ -52,7 +52,7 @@ struct PomoTimerLiveActivity: Widget {
             Text("Time's up!")
         } else if context.state.isPaused {
             Text("Paused")
-        } else if context.state.endDate > .now {
+        } else if context.state.endDate > .now, !context.isStale {
             Text(timerInterval: Date.now...context.state.endDate, countsDown: true)
         } else if context.state.phaseLabel == "Break" {
             Text("Free rest")
@@ -94,7 +94,7 @@ private struct LockScreenView: View {
             Text("Time's up!")
         } else if context.state.isPaused {
             Text("Paused")
-        } else if context.state.endDate > .now {
+        } else if context.state.endDate > .now, !context.isStale {
             Text(timerInterval: Date.now...context.state.endDate, countsDown: true)
         } else if context.state.phaseLabel == "Break" {
             Text("Free rest")
