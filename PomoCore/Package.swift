@@ -19,5 +19,5 @@ let package = Package(
         .target(name: "PomoCore", swiftSettings: swiftSettings),
         .testTarget(name: "PomoCoreTests", dependencies: ["PomoCore"], swiftSettings: swiftSettings),
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )

@@ -1,5 +1,5 @@
-import UIKit
 import PomoCore
+import UIKit
 
 struct UIKitHaptics: HapticsPlaying {
     func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }

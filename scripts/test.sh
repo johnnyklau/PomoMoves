@@ -1,16 +1,24 @@
 #!/bin/zsh
-# Usage: scripts/test.sh [core|ios|all] [swift test args...]
+# Usage: scripts/test.sh [core|ios|ui|lint|all] [swift test args...]
 #   core (default) — PomoCore logic on the Mac via `swift test`. Seconds.
 #   ios            — the thin app-hosted layer (PomoMovesTests) on a simulator.
-#   all            — both; run before committing.
+#   ui             — the UI tests (PomoMovesUITests) on a simulator. Minutes.
+#   lint           — swift-format check against .swift-format.
+#   all            — lint, core and ios.
 set -euo pipefail
 cd "${0:A:h}/.."
 
 mode=${1:-core}; (( $# )) && shift
 
-run_core() { (cd PomoCore && swift test "$@") }
+swift_sources=(PomoMoves PomoMovesWidget PomoWorkoutShared PomoMovesTests PomoMovesUITests
+  PomoCore/Sources PomoCore/Tests PomoCore/Package.swift)
 
-run_ios() {
+run_lint() { swift format lint --strict -r "${swift_sources[@]}" }
+
+run_core() { (cd PomoCore && swift test -Xswiftc -warnings-as-errors "$@") }
+
+run_simulator_tests() {
+  local target=$1
   local name=${POMO_SIM:-"iPhone 17 Pro"}
   # Device names repeat across iOS runtimes; take the newest runtime's copy.
   # If the name isn't installed (e.g. on a CI runner), use the newest iPhone.
@@ -35,12 +43,14 @@ print(max(pick)[1] if pick else "")' "$name")}
   xcodebuild build-for-testing -scheme PomoMoves -destination "$dest" "${dd[@]}" -quiet \
     CODE_SIGNING_ALLOWED=NO
   xcodebuild test-without-building -scheme PomoMoves -destination "$dest" "${dd[@]}" \
-    -only-testing:PomoMovesTests -parallel-testing-enabled NO -quiet
+    -only-testing:"$target" -parallel-testing-enabled NO -quiet
 }
 
 case $mode in
   core) run_core "$@" ;;
-  ios)  run_ios ;;
-  all)  run_core "$@" && run_ios ;;
-  *)    echo "usage: $0 [core|ios|all]" >&2; exit 2 ;;
+  ios)  run_simulator_tests PomoMovesTests ;;
+  ui)   run_simulator_tests PomoMovesUITests ;;
+  lint) run_lint ;;
+  all)  run_lint && run_core "$@" && run_simulator_tests PomoMovesTests ;;
+  *)    echo "usage: $0 [core|ios|ui|lint|all]" >&2; exit 2 ;;
 esac

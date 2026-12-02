@@ -1,6 +1,7 @@
-import Testing
 import Foundation
 import SwiftData
+import Testing
+
 @testable import PomoCore
 
 @MainActor
@@ -46,7 +47,9 @@ struct PersistenceTests {
     @Test func storeEntityKeepsItsShippedName() {
         let schema = Schema([Exercise.self])
         #expect(schema.entities.map(\.name) == ["Exercise"])
-        #expect(Set(schema.entities.first?.attributes.map(\.name) ?? []) ==
-                ["id", "title", "details", "imageData", "videoFilename", "lastShown"])
+        #expect(
+            Set(schema.entities.first?.attributes.map(\.name) ?? []) == [
+                "id", "title", "details", "imageData", "videoFilename", "lastShown",
+            ])
     }
 }

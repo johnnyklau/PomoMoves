@@ -1,6 +1,6 @@
 import ActivityKit
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
 /// Lock Screen + Dynamic Island presentation for the running focus/break
 /// timer — mirrors the app's own Theme colors (duplicated here since the

@@ -26,8 +26,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: PomoCore/.build
-          key: core-${{ runner.os }}-${{ hashFiles('PomoCore/Package.swift', 'PomoCore/Sources/**', 'PomoCore/Tests/**') }}
+          key: core-${{ runner.os }}-${{ hashFiles('PomoCore/Package.swift', 'PomoCore/Sources/**', 'PomoCore/Tests/**', 'scripts/test.sh') }}
           restore-keys: core-${{ runner.os }}-
+      - name: Lint (swift-format)
+        run: scripts/test.sh lint
       - name: Test PomoCore
         run: scripts/test.sh core
 
@@ -84,3 +86,25 @@ jobs:
           restore-keys: derived-${{ runner.os }}-${{ hashFiles('PomoMoves.xcodeproj/project.pbxproj', 'PomoCore/Package.swift') }}-
       - name: Build and test on simulator
         run: scripts/test.sh ios
+
+  ui:
+    name: UI tests (simulator)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      POMO_DERIVED_DATA: ${{ github.workspace }}/.derived-data
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Restore DerivedData cache
+        uses: actions/cache@v4
+        with:
+          path: .derived-data
+          key: derived-${{ runner.os }}-${{ hashFiles('PomoMoves.xcodeproj/project.pbxproj', 'PomoCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: derived-${{ runner.os }}-${{ hashFiles('PomoMoves.xcodeproj/project.pbxproj', 'PomoCore/Package.swift') }}-
+      - name: Run UI tests on simulator
+        run: scripts/test.sh ui

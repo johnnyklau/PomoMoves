@@ -1,10 +1,10 @@
-import SwiftUI
+import AVFoundation
+import CoreTransferable
+import PhotosUI
 import PomoCore
 import SwiftData
-import PhotosUI
-import CoreTransferable
+import SwiftUI
 import UniformTypeIdentifiers
-import AVFoundation
 
 /// Add (or edit) an exercise: title, description, optional photo/video.
 struct AddExerciseView: View {
@@ -17,7 +17,7 @@ struct AddExerciseView: View {
 
     @State private var title = ""
     @State private var details = ""
-    @State private var mediaKind: MediaKind = .photo   // only filters the picker/camera
+    @State private var mediaKind: MediaKind = .photo  // only filters the picker/camera
     @State private var media = MediaSelection()
     @State private var pickerItem: PhotosPickerItem?
     @State private var showingCamera = false
@@ -38,9 +38,12 @@ struct AddExerciseView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     field(label: "TITLE") {
-                        TextField("", text: $title, prompt:
-                            Text("e.g. Wall Sit").foregroundStyle(Theme.text(0.5)))
-                            .textFieldInput()
+                        TextField(
+                            "", text: $title,
+                            prompt:
+                                Text("e.g. Wall Sit").foregroundStyle(Theme.text(0.5))
+                        )
+                        .textFieldInput()
                     }
 
                     field(label: "DESCRIPTION") {
@@ -115,7 +118,9 @@ struct AddExerciseView: View {
                                     }
                                 }
                                 .overlay(alignment: .topTrailing) {
-                                    Button { removeMedia() } label: {
+                                    Button {
+                                        removeMedia()
+                                    } label: {
                                         Image(systemName: "xmark.circle.fill")
                                             .font(.system(size: 22))
                                             .foregroundStyle(.white, .black.opacity(0.5))
@@ -145,7 +150,7 @@ struct AddExerciseView: View {
                     }
                     // A save in flight would otherwise still land after Cancel.
                     .disabled(isSaving)
-                        .foregroundStyle(Theme.text(0.7))
+                    .foregroundStyle(Theme.text(0.7))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { Task { await save() } }
@@ -181,7 +186,7 @@ struct AddExerciseView: View {
             .fullScreenCover(isPresented: $showingCamera) {
                 CameraCapture(mode: mediaKind == .photo ? .photo : .video) { result in
                     showingCamera = false
-                    pickerItem = nil   // supersedes any library load still in flight
+                    pickerItem = nil  // supersedes any library load still in flight
                     switch result {
                     case .image(let image):
                         if let data = image.jpegData(compressionQuality: 0.85) {
@@ -254,8 +259,10 @@ struct AddExerciseView: View {
     private func mediaTile(icon: String, text: String) -> some View {
         Button {
             requestCameraAccessIfNeeded()
-        } label: { mediaTileLabel(icon: icon, text: text) }
-            .buttonStyle(.plain)
+        } label: {
+            mediaTileLabel(icon: icon, text: text)
+        }
+        .buttonStyle(.plain)
     }
 
     private func requestCameraAccessIfNeeded() {
@@ -370,8 +377,8 @@ private struct MovieFile: Transferable {
     }
 }
 
-private extension View {
-    func textFieldInput() -> some View {
+extension View {
+    fileprivate func textFieldInput() -> some View {
         self
             .font(.system(size: 16))
             .foregroundStyle(Theme.text)

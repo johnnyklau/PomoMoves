@@ -6,8 +6,8 @@ import Foundation
 public nonisolated struct MediaSelection {
     public enum Video: Equatable {
         case none
-        case keep(String)      // existing file in MediaStore, unchanged
-        case importNew(URL)    // freshly picked/captured, copy into MediaStore
+        case keep(String)  // existing file in MediaStore, unchanged
+        case importNew(URL)  // freshly picked/captured, copy into MediaStore
     }
 
     public struct SaveDecision: Equatable {

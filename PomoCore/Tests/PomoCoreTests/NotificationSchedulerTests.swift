@@ -1,6 +1,7 @@
-import Testing
 import Foundation
+import Testing
 import UserNotifications
+
 @testable import PomoCore
 
 /// Records calls in order; the permission prompt stays "on screen" until
@@ -76,7 +77,7 @@ struct NotificationSchedulerTests {
 
         let scheduling = scheduler.scheduleEnd(.focus, at: Date().addingTimeInterval(60))
         await waitForPrompt(center)
-        scheduler.cancel(.focus)          // e.g. user ended the session
+        scheduler.cancel(.focus)  // e.g. user ended the session
         center.answerPrompt(granted: true)
         await scheduling.value
 

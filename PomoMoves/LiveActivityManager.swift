@@ -57,8 +57,12 @@ enum LiveActivityManager {
 /// `AppModel`'s window onto the Live Activity (it lives in PomoCore, which
 /// can't see ActivityKit).
 struct ActivityKitLiveActivity: LiveActivitySyncing {
-    func syncFocus(endDate: Date, isPaused: Bool) { LiveActivityManager.syncFocus(endDate: endDate, isPaused: isPaused) }
-    func syncBreak(endDate: Date, isPaused: Bool) { LiveActivityManager.syncBreak(endDate: endDate, isPaused: isPaused) }
+    func syncFocus(endDate: Date, isPaused: Bool) {
+        LiveActivityManager.syncFocus(endDate: endDate, isPaused: isPaused)
+    }
+    func syncBreak(endDate: Date, isPaused: Bool) {
+        LiveActivityManager.syncBreak(endDate: endDate, isPaused: isPaused)
+    }
     func syncReady() { LiveActivityManager.syncReady() }
     func end() { LiveActivityManager.end() }
 }

@@ -6,9 +6,15 @@ final class PomoWorkoutUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testLaunchAndLibraryNavigation() throws {
+    private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
         app.launch()
+        return app
+    }
+
+    func testLaunchAndLibraryNavigation() throws {
+        let app = launchApp()
 
         let startButton = app.buttons.matching(
             NSPredicate(format: "label CONTAINS[c] %@", "START")
@@ -20,8 +26,7 @@ final class PomoWorkoutUITests: XCTestCase {
     }
 
     func testInsightsButtonOpensInsights() throws {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchApp()
 
         let infoButton = app.buttons["Insights"]
         XCTAssertTrue(infoButton.waitForExistence(timeout: 5))
@@ -31,8 +36,7 @@ final class PomoWorkoutUITests: XCTestCase {
     }
 
     func testSkipButtonsAdvanceSession() throws {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchApp()
 
         let startButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "START")).firstMatch
         XCTAssertTrue(startButton.waitForExistence(timeout: 5))
@@ -52,8 +56,7 @@ final class PomoWorkoutUITests: XCTestCase {
     }
 
     func testInsightsCloseButtonDismisses() throws {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchApp()
 
         app.buttons["Insights"].tap()
         XCTAssertTrue(app.staticTexts["Why PomoMoves?"].waitForExistence(timeout: 5))
@@ -62,12 +65,13 @@ final class PomoWorkoutUITests: XCTestCase {
         XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
         closeButton.tap()
 
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "START")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "START")).firstMatch.waitForExistence(
+                timeout: 5))
     }
 
     func testTappingEmptySpaceInRowOpensEditor() throws {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchApp()
 
         app.buttons["Exercises"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Squats")).firstMatch

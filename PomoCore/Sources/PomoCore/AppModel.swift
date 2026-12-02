@@ -11,9 +11,9 @@ public final class AppModel {
 
     // MARK: Session phases
     public enum Phase: Equatable, Sendable {
-        case idle       // on Home, nothing running
-        case focus      // 25:00 counting down
-        case ready      // time's up, waiting for the user to tap "I'm ready"
+        case idle  // on Home, nothing running
+        case focus  // 25:00 counting down
+        case ready  // time's up, waiting for the user to tap "I'm ready"
         case breakRest  // exercise revealed, 5:00 rest counting down (then free rest)
     }
 
@@ -41,20 +41,24 @@ public final class AppModel {
     private let liveActivity: LiveActivitySyncing
     private let haptics: HapticsPlaying
     private let randomUnit: () -> Double
+    private let now: () -> Date
 
     /// Every system side effect is injected. The defaults do nothing, so
     /// previews and tests are inert; the app passes the real adapters.
     /// - Parameter randomUnit: a value in `0..<1` driving the exercise draw.
+    /// - Parameter now: the clock every phase end date is measured against.
     public init(
         notifications: NotificationScheduler = NotificationScheduler(center: DisabledNotificationCenter()),
         liveActivity: LiveActivitySyncing = NoLiveActivity(),
         haptics: HapticsPlaying = NoHaptics(),
-        randomUnit: @escaping () -> Double = { Double.random(in: 0..<1) }
+        randomUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+        now: @escaping () -> Date = Date.init
     ) {
         self.notifications = notifications
         self.liveActivity = liveActivity
         self.haptics = haptics
         self.randomUnit = randomUnit
+        self.now = now
     }
 
     // MARK: Derived
@@ -83,7 +87,7 @@ public final class AppModel {
         phase = .focus
         secondsRemaining = focusDuration
         isPaused = false
-        let end = Date().addingTimeInterval(TimeInterval(focusDuration))
+        let end = now().addingTimeInterval(TimeInterval(focusDuration))
         phaseEndDate = end
         startTimer()
         notifications.scheduleEnd(.focus, at: end)
@@ -113,7 +117,7 @@ public final class AppModel {
         if isPaused {
             notifications.cancel(phase)
         } else {
-            let end = Date().addingTimeInterval(TimeInterval(secondsRemaining))
+            let end = now().addingTimeInterval(TimeInterval(secondsRemaining))
             phaseEndDate = end
             notifications.scheduleEnd(phase, at: end)
         }
@@ -128,8 +132,11 @@ public final class AppModel {
         // Cancel any still-pending focus notification — this can now fire
         // before focus naturally ends (skip-ahead button during .focus).
         notifications.cancel(.focus)
-        guard let picked = Self.weightedRandomExercise(from: exercises, excluding: lastPickedID, random: randomUnit) else { return }
-        picked.lastShown = Date()
+        guard
+            let picked = Self.weightedRandomExercise(
+                from: exercises, excluding: lastPickedID, now: now(), random: randomUnit)
+        else { return }
+        picked.lastShown = now()
         try? context.save()
         currentExercise = picked
         lastPickedID = picked.id
@@ -137,7 +144,7 @@ public final class AppModel {
         phase = .breakRest
         secondsRemaining = breakDuration
         isPaused = false
-        let end = Date().addingTimeInterval(TimeInterval(breakDuration))
+        let end = now().addingTimeInterval(TimeInterval(breakDuration))
         phaseEndDate = end
         startTimer()
         notifications.scheduleEnd(.breakRest, at: end)
@@ -171,7 +178,8 @@ public final class AppModel {
     private func startTimer() {
         stopTimer()
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            self?.tick()
+            // Scheduled on the main run loop below, so it fires on the main actor.
+            MainActor.assumeIsolated { self?.tick() }
         }
         // `.common` (not the default `.default` run loop mode) so the
         // countdown keeps ticking while the run loop is in a tracking mode,
@@ -186,57 +194,38 @@ public final class AppModel {
     }
 
     private func tick() {
-        guard !isPaused, let end = phaseEndDate else { return }
-
-        secondsRemaining = max(0, Int(end.timeIntervalSinceNow.rounded(.up)))
-
-        if secondsRemaining == 0 {
-            switch phase {
-            case .focus:
-                // Work finished — surface the "ready" alert and wait for the user.
-                stopTimer()
-                phase = .ready
-                notifications.cancel(.focus)
-                haptics.success()
-                syncLiveActivity()
-            case .breakRest:
-                // Rest countdown done — free rest from here; stop ticking.
-                stopTimer()
-                notifications.cancel(.breakRest)
-                haptics.light()
-                syncLiveActivity()
-            default:
-                break
-            }
-        }
+        guard !isPaused else { return }
+        advance(playHaptics: true)
     }
 
     /// Recomputes timing from `phaseEndDate` when the app returns to the
     /// foreground — catches phase transitions that were missed while
     /// backgrounded (the visual `Timer` doesn't fire while suspended).
     public func syncAfterForeground() {
-        guard let end = phaseEndDate, phase == .focus || phase == .breakRest else { return }
-        guard !isPaused else { return }
+        guard phase == .focus || phase == .breakRest, !isPaused else { return }
+        advance(playHaptics: false)
+        if secondsRemaining > 0 { startTimer() }
+    }
 
-        let remaining = Int(end.timeIntervalSinceNow.rounded(.up))
-        if remaining > 0 {
-            secondsRemaining = remaining
-            startTimer()
-        } else {
-            secondsRemaining = 0
-            switch phase {
-            case .focus:
-                stopTimer()
-                phase = .ready
-                notifications.cancel(.focus)
-                syncLiveActivity()
-            case .breakRest:
-                stopTimer()
-                notifications.cancel(.breakRest)
-                syncLiveActivity()
-            default:
-                break
-            }
+    private func advance(playHaptics: Bool) {
+        guard let end = phaseEndDate else { return }
+        secondsRemaining = max(0, Int(end.timeIntervalSince(now()).rounded(.up)))
+        guard secondsRemaining == 0 else { return }
+
+        switch phase {
+        case .focus:
+            stopTimer()
+            phase = .ready
+            notifications.cancel(.focus)
+            if playHaptics { haptics.success() }
+            syncLiveActivity()
+        case .breakRest:
+            stopTimer()
+            notifications.cancel(.breakRest)
+            if playHaptics { haptics.light() }
+            syncLiveActivity()
+        case .idle, .ready:
+            break
         }
     }
 
@@ -256,11 +245,11 @@ public final class AppModel {
             var w: Double
             if let last = ex.lastShown {
                 let hours = max(0, now.timeIntervalSince(last) / 3600)
-                w = 1 + hours                      // older = heavier
+                w = 1 + hours  // older = heavier
             } else {
-                w = 120                            // never shown = strong bias
+                w = 120  // never shown = strong bias
             }
-            if ex.id == previousID { w *= 0.1 }   // avoid immediate repeat
+            if ex.id == previousID { w *= 0.1 }  // avoid immediate repeat
             return w
         }
 
