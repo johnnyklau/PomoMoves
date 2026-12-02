@@ -4,14 +4,12 @@
 #   ios            — the thin app-hosted layer (PomoMovesTests) on a simulator.
 #   ui             — the UI tests (PomoMovesUITests) on a simulator. Minutes.
 #   lint           — swift-format check against .swift-format.
-#   all            — lint, core and ios; run before committing.
-# Compiler warnings fail the build in every mode.
+#   all            — lint, core and ios.
 set -euo pipefail
 cd "${0:A:h}/.."
 
 mode=${1:-core}; (( $# )) && shift
 
-# Fix lint findings with: swift format format -i -r <the same paths>
 swift_sources=(PomoMoves PomoMovesWidget PomoWorkoutShared PomoMovesTests PomoMovesUITests
   PomoCore/Sources PomoCore/Tests PomoCore/Package.swift)
 
@@ -19,7 +17,6 @@ run_lint() { swift format lint --strict -r "${swift_sources[@]}" }
 
 run_core() { (cd PomoCore && swift test -Xswiftc -warnings-as-errors "$@") }
 
-# Usage: run_simulator_tests <test target>
 run_simulator_tests() {
   local target=$1
   local name=${POMO_SIM:-"iPhone 17 Pro"}

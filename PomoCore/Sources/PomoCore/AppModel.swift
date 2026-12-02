@@ -207,8 +207,6 @@ public final class AppModel {
         if secondsRemaining > 0 { startTimer() }
     }
 
-    /// Recomputes `secondsRemaining` from `phaseEndDate`. When time has run
-    /// out, focus moves to `.ready` and a break becomes free rest.
     private func advance(playHaptics: Bool) {
         guard let end = phaseEndDate else { return }
         secondsRemaining = max(0, Int(end.timeIntervalSince(now()).rounded(.up)))
@@ -216,14 +214,12 @@ public final class AppModel {
 
         switch phase {
         case .focus:
-            // Work finished — surface the "ready" alert and wait for the user.
             stopTimer()
             phase = .ready
             notifications.cancel(.focus)
             if playHaptics { haptics.success() }
             syncLiveActivity()
         case .breakRest:
-            // Rest countdown done — free rest from here; stop ticking.
             stopTimer()
             notifications.cancel(.breakRest)
             if playHaptics { haptics.light() }

@@ -26,7 +26,6 @@ jobs:
         uses: actions/cache@v4
         with:
           path: PomoCore/.build
-          # scripts/test.sh sets the compiler flags, so a flag change must miss the cache.
           key: core-${{ runner.os }}-${{ hashFiles('PomoCore/Package.swift', 'PomoCore/Sources/**', 'PomoCore/Tests/**', 'scripts/test.sh') }}
           restore-keys: core-${{ runner.os }}-
       - name: Lint (swift-format)
@@ -88,9 +87,6 @@ jobs:
       - name: Build and test on simulator
         run: scripts/test.sh ios
 
-  # UI tests are slow, so they run after a merge to main (pushes only
-  # trigger on main) or on demand, never as a pull request check. They launch
-  # the app with `-ui-testing`, so they start from a fresh in-memory library.
   ui:
     name: UI tests (simulator)
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'

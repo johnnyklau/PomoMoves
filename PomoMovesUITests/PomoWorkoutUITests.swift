@@ -6,8 +6,6 @@ final class PomoWorkoutUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Launches the app in its UI-testing mode: a fresh in-memory library
-    /// with the sample exercises, and no real notifications or Live Activities.
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]

@@ -19,7 +19,6 @@ final class RecordingHaptics: HapticsPlaying {
     func light() { played.append("light") }
 }
 
-/// A clock the test moves by hand.
 final class TestClock {
     var now = Date(timeIntervalSinceReferenceDate: 0)
     func advance(minutes: Double) { now.addTimeInterval(minutes * 60) }
@@ -181,9 +180,6 @@ struct AppModelTests {
         #expect(abs(breakEnd.timeIntervalSince(focusStart) - 5 * 60) < 2)
     }
 
-    // MARK: Catching up after the background
-    // A focus round is 25 minutes and a break 5 minutes.
-
     @Test func focusThatEndedInTheBackgroundIsReadyOnReturn() {
         let clock = TestClock()
         let center = FakeNotificationCenter(status: .denied)
@@ -206,7 +202,6 @@ struct AppModelTests {
         #expect(model.timeString == "0:00")
         #expect(live.calls.last?.0 == "ready")
         #expect(center.events.dropFirst(eventsBefore).contains("remove:focus-end"))
-        // The user wasn't looking when it ended, so there is nothing to feel.
         #expect(haptics.played.isEmpty)
     }
 

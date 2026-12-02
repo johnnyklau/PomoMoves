@@ -2,17 +2,9 @@ import PomoCore
 import SwiftData
 import SwiftUI
 
-/// How this process was launched, read once at startup.
 enum LaunchMode {
-    /// A real launch: on-disk store and the real system side effects.
     case normal
-    /// PomoMovesTests run inside the app. Skip real startup (no on-disk
-    /// store, no seeding, no cleanup, no UI) so hosted runs launch fast.
     case unitTestHost
-    /// PomoMovesUITests pass `-ui-testing`. The real UI on a fresh in-memory
-    /// library, so tests don't depend on what earlier runs left on the
-    /// simulator, and inert side effects, so no real notifications or Live
-    /// Activities are created.
     case uiTesting
 
     static let current: LaunchMode = {

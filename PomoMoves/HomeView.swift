@@ -11,10 +11,6 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 26) {
             HStack(alignment: .top) {
                 VStack {
-                    // Text("POMO · MOVES").eyebrow()
-                    //     .padding(.top, 20)
-                    //     .padding(.leading,10)
-
                     Image("Logo").resizable().frame(width: 100, height: 100)
                 }
 
