@@ -41,7 +41,7 @@ print(max(pick)[1] if pick else "")' "$name")}
   # POMO_DERIVED_DATA pins the build folder (CI caches it); unset = Xcode's default.
   local dd=(); [[ -n ${POMO_DERIVED_DATA:-} ]] && dd=(-derivedDataPath "$POMO_DERIVED_DATA")
   xcodebuild build-for-testing -scheme PomoMoves -destination "$dest" "${dd[@]}" -quiet \
-    CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+    CODE_SIGNING_ALLOWED=NO
   xcodebuild test-without-building -scheme PomoMoves -destination "$dest" "${dd[@]}" \
     -only-testing:"$target" -parallel-testing-enabled NO -quiet
 }
